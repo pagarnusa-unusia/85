@@ -1,648 +1,557 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulir Pendaftaran Ujian - PAC PSNU PAGARNUSA Kecamatan Kemang</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            DEFAULT: '#056839',
-                            dark: '#044d2b',
-                            light: '#0b8f4d',
-                            white: '#ffffff',
-                            bgLight: '#f5f5f5',
-                            textGray: '#555555',
-                            textDark: '#222222'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Roboto', 'sans-serif'],
-                    },
-                    borderRadius: {
-                        'btn': '4px',
-                        'card': '8px',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #f5f5f5;
-            color: #222222;
-        }
-        .smooth-transition {
-            transition: all 0.3s ease;
-        }
-        input[type="file"]::file-selector-button {
-            background-color: #056839;
-            color: white;
-            border: none;
-            padding: 6px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-right: 12px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        input[type="file"]::file-selector-button:hover {
-            background-color: #044d2b;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            cursor: pointer;
-            opacity: 0.6;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            opacity: 1;
-        }
-        /* Styling tambahan untuk input field agar mirip form Shopee dengan warna hijau */
-        .shopee-input:focus {
-            box-shadow: inset 0 -2px 0 0 #056839;
-            border-color: transparent;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulir Pendaftaran UKT - PAC PSNU PAGARNUSA Kecamatan Kemang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="icon" href="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#056839',dark:'#044d2b',light:'#0b8f4d',textGray:'#555555',textDark:'#222222'}},fontFamily:{sans:['Roboto','sans-serif']},borderRadius:{btn:'4px',card:'8px'}}}}
+</script>
+<style>
+body{font-family:'Roboto',sans-serif;background:#f5f5f5;color:#222}
+.smooth-transition{transition:all .3s ease}
+.lb{display:block;font-size:.75rem;font-weight:500;color:#374151;margin-bottom:.375rem}
+.fi{width:100%;padding:.625rem .75rem;background:#fff;border:1px solid #d1d5db;border-radius:4px;font-size:.875rem;outline:none;transition:all .3s ease;color:#374151}
+.fi.ic{padding-left:2.25rem}
+.fi:focus{box-shadow:inset 0 -2px 0 0 #056839;border-color:transparent}
+.fi:disabled{cursor:not-allowed}
+.w{position:relative}
+.w>i{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:.75rem;pointer-events:none}
+select.fi{appearance:none;cursor:pointer}
+.sec{padding-top:1rem;border-top:1px dashed #e5e7eb}
+.sec-t{font-size:.8rem;font-weight:700;color:#056839;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem}
+.cat{display:flex;align-items:center;gap:.75rem;padding:.875rem;border:2px solid #e5e7eb;border-radius:8px;cursor:pointer;transition:all .3s ease;background:#fff}
+.cat:has(input:checked){border-color:#056839;background:#f0f9f4}
+.cat input{accent-color:#056839;width:1rem;height:1rem}
+input[type="file"]::file-selector-button{background:#056839;color:#fff;border:none;padding:6px 16px;border-radius:4px;cursor:pointer;margin-right:12px;font-size:.75rem;font-weight:500}
+input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.6}
+
+/* Countdown: semua ukuran pakai satuan em, jadi ikut mengecil/membesar mengikuti lebar layar */
+.cd{display:flex;align-items:center;gap:.45em;font-size:clamp(8px,2.5vw,13px);background:#fffbeb;border:1px solid #fbbf24;border-radius:.6em;padding:.35em .5em;white-space:nowrap;user-select:none}
+.cd-x{background:#fff1f2;border-color:#fb7185}
+.cd-t{display:flex;align-items:center;gap:.4em;font-size:.95em;font-weight:900;color:#1f2937;line-height:1.1;text-align:left}
+.cd-t i{color:#d97706;display:none}
+.cd-tt{display:flex;flex-direction:column}
+.cd-b{display:flex;flex-direction:column;align-items:center}
+.cd-n{background:#fff;border:1px solid #fde68a;color:#e11d48;font-weight:900;font-family:ui-monospace,Menlo,Consolas,monospace;border-radius:.3em;min-width:2.3em;padding:.1em .15em;text-align:center;font-size:1.15em;line-height:1.2;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.cd-l{font-size:.62em;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:700;margin-top:.15em}
+.cd-s{color:#f59e0b;font-weight:700;align-self:flex-start;margin-top:.15em}
+.cd-a{display:inline-flex;align-items:center;gap:.3em;background:#059669;color:#fff;font-weight:700;padding:.25em .5em;border-radius:.4em;text-decoration:none}
+/* Animasi kedip: hanya angka countdown. Ubah durasi (1.2s) atau opacity (.15) sesuai selera */
+@keyframes kedip{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes denyut{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 .45em rgba(245,158,11,0)}}
+.cd-n{animation:kedip 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.cd-n{animation:none}}
+@media(min-width:640px){.cd-t i{display:inline}.cd-tt{flex-direction:row;gap:.3em}.cd{font-size:clamp(11px,1.5vw,13px)}}
+</style>
 </head>
 <body class="flex flex-col min-h-screen justify-between animate__animated animate__fadeIn">
 
 <header class="bg-white py-3 sticky top-0 z-[60] shadow-sm border-b-4 border-brand">
-    <div class="container mx-auto px-4 md:px-6 flex justify-between items-center">
-        
-        <div class="flex items-center space-x-4">
-            <button id="menu-toggle" class="p-2 -ml-2 cursor-pointer text-gray-700 hover:text-brand transition md:hidden focus:outline-none" aria-label="Toggle Menu">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
-            </button>
-            
-            <div class="flex items-center space-x-3.5">
-                <img src="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ" alt="Logo Pagar Nusa" class="h-9 md:h-11 w-auto object-contain">
-                
-<div class="text-left pl-3 border-l-2 border-gray-200">
-    <h1 class="text-base md:text-lg font-black text-brand-dark tracking-tighter leading-none uppercase">PAC PSNU PAGARNUSA</h1>
-    <p class="text-brand text-[10px] md:text-xs font-extrabold tracking-normal uppercase mt-1">Kecamatan Kemang</p>
-</div>
-            </div>
+  <div class="container mx-auto px-4 md:px-6 flex flex-nowrap justify-between items-center gap-2 md:gap-3">
+    <div class="flex items-center gap-1 md:gap-4 min-w-0">
+      <button id="menu-toggle" class="shrink-0 p-1.5 -ml-1.5 md:p-2 md:-ml-2 text-gray-700 hover:text-brand transition md:hidden focus:outline-none" aria-label="Toggle Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2 md:gap-3.5 min-w-0">
+        <img src="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ" alt="Logo Pagar Nusa" class="h-7 sm:h-9 md:h-11 w-auto object-contain shrink-0">
+        <div class="text-left pl-2 md:pl-3 border-l-2 border-gray-200 min-w-0">
+          <h1 class="text-[clamp(9px,2.8vw,16px)] md:text-lg font-black text-brand-dark tracking-tighter leading-none uppercase whitespace-nowrap">PAC PSNU PAGARNUSA</h1>
+          <p class="text-brand text-[clamp(7px,2.1vw,10px)] md:text-xs font-extrabold uppercase mt-1 whitespace-nowrap">Kecamatan Kemang</p>
         </div>
-
-        <div class="hidden md:block">
-            <a href="login.html" class="flex items-center gap-2 bg-brand hover:bg-brand-dark text-white text-xs font-medium px-5 py-2.5 rounded-btn shadow-sm transition-all duration-300">
-                <i class="fa-solid fa-right-to-bracket text-sm"></i>
-                <span>Login</span>
-            </a>
-        </div>
+      </div>
     </div>
 
-    <div id="menu-overlay" class="fixed inset-0 bg-black/40 z-[70] hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
-
-    <div id="mobile-menu" class="fixed top-0 left-0 bottom-0 w-72 bg-white z-[80] shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col">
-        <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-brand border-b-4 border-brand-dark">
-            <div class="flex items-center space-x-2">
-                <img src="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ" alt="Logo" class="h-7 w-auto object-contain">
-                <span class="font-bold text-xs text-white tracking-widest">MENU</span>
-            </div>
-            <button id="menu-close" class="text-white hover:text-gray-200 transition p-1 text-lg">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-4 flex flex-col space-y-2 flex-grow">
-            <a href="login.html" class="flex items-center space-x-3 p-3 rounded-btn bg-[#f0f9f4] text-brand font-medium text-sm hover:bg-brand hover:text-white transition-all duration-200">
-                <i class="fa-solid fa-right-to-bracket text-base"></i>
-                <span>Login Akun</span>
-            </a>
-
-            <a href="https://api.whatsapp.com/send?phone=6285320685598&text=Assalamualaikum%20Mbak%20Risna%0ASalam%20Pagarnusa%0A%0Asaya%20ingin%20melaporkan%20terkait%20teknis%20pendaftaran" 
-               target="_blank" 
-               class="flex items-center space-x-3 p-3 rounded-btn bg-gray-50 text-gray-700 font-medium text-sm hover:bg-gray-100 transition-all duration-200">
-                <i class="fa-brands fa-whatsapp text-lg text-[#25D366]"></i>
-                <span>Pusat Bantuan</span>
-            </a>
-        </div>
-
-        <div class="p-4 border-t border-gray-100 text-[10px] text-gray-400 text-center uppercase font-medium tracking-wider">
-            PAC PSNU PAGARNUSA © 2026
-        </div>
+    <!-- COUNTDOWN: di header (baris kedua pada HP, sebelah Login pada desktop) -->
+    <div class="shrink-0 md:ml-auto flex justify-center">
+      <div id="countdown-banner-static"></div>
     </div>
+
+    <div class="hidden md:block">
+      <a href="login.html" class="flex items-center gap-2 bg-brand hover:bg-brand-dark text-white text-xs font-medium px-5 py-2.5 rounded-btn shadow-sm transition-all duration-300">
+        <i class="fa-solid fa-right-to-bracket text-sm"></i><span>Login</span>
+      </a>
+    </div>
+  </div>
+  <div id="menu-overlay" class="fixed inset-0 bg-black/40 z-[70] hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
+  <div id="mobile-menu" class="fixed top-0 left-0 bottom-0 w-72 bg-white z-[80] shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col">
+    <div class="p-5 flex items-center justify-between bg-brand border-b-4 border-brand-dark">
+      <div class="flex items-center space-x-2">
+        <img src="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ" alt="Logo" class="h-7 w-auto object-contain">
+        <span class="font-bold text-xs text-white tracking-widest">MENU</span>
+      </div>
+      <button id="menu-close" class="text-white hover:text-gray-200 p-1 text-lg"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-4 flex flex-col space-y-2 flex-grow">
+      <a href="login.html" class="flex items-center space-x-3 p-3 rounded-btn bg-[#f0f9f4] text-brand font-medium text-sm hover:bg-brand hover:text-white transition-all duration-200"><i class="fa-solid fa-right-to-bracket text-base"></i><span>Login Akun</span></a>
+      <a href="https://api.whatsapp.com/send?phone=6285320685598&text=Assalamualaikum%20Mbak%20Risna%0ASalam%20Pagarnusa%0A%0Asaya%20ingin%20melaporkan%20terkait%20teknis%20pendaftaran" target="_blank" class="flex items-center space-x-3 p-3 rounded-btn bg-gray-50 text-gray-700 font-medium text-sm hover:bg-gray-100 transition-all duration-200"><i class="fa-brands fa-whatsapp text-lg text-[#25D366]"></i><span>Pusat Bantuan</span></a>
+    </div>
+    <div class="p-4 border-t border-gray-100 text-[10px] text-gray-400 text-center uppercase font-medium tracking-wider">PAC PSNU PAGARNUSA © 2026</div>
+  </div>
 </header>
-<!-- BANNER COUNTDOWN NATIVE (STICKY - IKUT SCROLL SEPERTI HEADER) -->
-<!-- Catatan: Ubah top-[85px] sesuai dengan tinggi asli header Anda jika kurang pas -->
-<div class="sticky top-[85px] z-[49] w-full flex justify-center px-4 py-2 pointer-events-none">
-    <div id="countdown-banner-static" class="w-full max-w-[350px] transition-all duration-300 pointer-events-auto">
-        <!-- Isi banner otomatis di-render oleh JavaScript -->
-    </div>
-</div>
+
 <main class="flex-grow py-6 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto">
-        
-        <div class="bg-white rounded-card shadow-sm p-5 border border-gray-100 mb-4 relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-1 bg-brand"></div>
-            <div class="flex flex-col gap-3">
-                <h1 class="text-lg sm:text-xl font-medium text-brand-textDark">Pendaftaran Ujian</h1>
-                <div class="bg-[#f0f9f4] border border-[#cce8d9] rounded-btn p-3">
-                    <p class="text-xs text-brand-textGray space-y-1.5 leading-relaxed">
-                        <span class="font-medium block text-brand mb-1"><i class="fa-solid fa-bullhorn mr-1"></i> Panduan Pengisian:</span>
-                        <span class="block">• <b>Data Asli:</b> Isi kolom sesuai KTP/KK untuk validasi berkas.</span>
-                        <span class="block">• <b>Simbol Min (-):</b> Ketik tanda <b>-</b> pada Riwayat Penyakit jika tidak ada.</span>
-                        <span class="block">• <b>Akses Link:</b> Pastikan link G-Drive diatur ke <i>Siapa saja yang memiliki link</i>.</span>
-                    </p>
-                </div>
-            </div>
-        </div>
+<div class="max-w-3xl mx-auto">
 
-        <div class="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden mb-8">
-            <div class="bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-                <h3 class="text-sm font-medium text-brand-textDark flex items-center gap-2">
-                    <i class="fa-solid fa-file-lines text-brand text-lg"></i> Rincian Data Peserta
-                </h3>
-                <span class="text-[10px] bg-brand text-white font-medium px-2 py-0.5 rounded uppercase">Wajib</span>
-            </div>
-            
-            <form id="formPendaftaran" class="p-5 sm:p-6 space-y-5">
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Email Aktif</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                                <i class="fa-regular fa-envelope text-xs"></i>
-                            </span>
-                            <input type="email" id="inputEmail" required placeholder="Contoh: nama@email.com" 
-                                class="shopee-input w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Nama Lengkap</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                                <i class="fa-regular fa-user text-xs"></i>
-                            </span>
-                            <input type="text" id="inputNama" required placeholder="Sesuai Identitas Asli" 
-                                class="shopee-input w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Tempat Lahir</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                                <i class="fa-solid fa-location-dot text-xs"></i>
-                            </span>
-                            <input type="text" id="inputTempatLahir" required placeholder="Contoh: Bogor" 
-                                class="shopee-input w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Tanggal Lahir</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                                <i class="fa-regular fa-calendar text-xs"></i>
-                            </span>
-                            <input type="date" id="inputTanggalLahir" required 
-                                class="shopee-input w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition text-gray-600">
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Alamat Lengkap</label>
-                    <textarea id="inputAlamat" required rows="2" placeholder="Nama Jalan, RT/RW, Desa/Kelurahan..." 
-                        class="shopee-input w-full px-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition resize-none"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">No. WhatsApp</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                            <i class="fa-brands fa-whatsapp text-sm"></i>
-                        </span>
-                        <input type="number" id="inputWA" required placeholder="Contoh: 08123456789" 
-                            class="shopee-input w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Tingkat Ujian</label>
-                        <div class="relative">
-                            <select id="inputTypeUjian" required 
-                                class="shopee-input w-full pl-3 pr-8 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition appearance-none cursor-pointer text-gray-600">
-                                <option value="" disabled selected>Pilih tingkatan...</option>
-                                <option value="Putih">Putih</option>
-                                <option value="Kuning">Kuning</option>
-                                <option value="Merah">Merah</option>
-                                <option value="Biru/ASPEL">Biru/ASPEL</option>
-                                <option value="Cokelat/PELATIH">Cokelat/PELATIH</option>
-                            </select>
-                            <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Tahun Angkatan</label>
-                        <div class="relative">
-                            <select id="inputAngkatan" required 
-                                class="shopee-input w-full pl-3 pr-8 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition appearance-none cursor-pointer text-gray-600">
-                                <option value="" disabled selected>Pilih angkatan...</option>
-                                <option value="2022">2022</option>
-                                <option value="2023">2023</option>
-                                <option value="2024">2024</option>
-                                <option value="2025">2025</option>
-                                <option value="2026">2026</option>
-                            </select>
-                            <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Santri Rayon UNUSIA?</label>
-                    <div class="relative">
-                        <select id="inputRayonUnusia" required 
-                            class="shopee-input w-full pl-3 pr-8 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition appearance-none cursor-pointer text-gray-600">
-                            <option value="" disabled selected>Pilih salah satu...</option>
-                            <option value="Ya">Ya</option>
-                            <option value="Bukan">Bukan</option>
-                        </select>
-                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="pt-2 border-t border-dashed border-gray-200">
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5 mt-2">
-                        Link Bukti Sertifikat Ujian Sebelumnya
-                    </label>
-                    
-                    <div class="bg-[#f0f9f4] border border-[#cce8d9] rounded-btn p-3 mb-3 text-xs text-gray-600 leading-relaxed">
-                        <span class="font-medium block mb-1 text-brand"><i class="fa-solid fa-circle-info mr-1"></i> Cara Pengisian:</span>
-                        <ol class="list-decimal pl-4 space-y-1">
-                            <li>Klik link folder berikut: 
-                                <a href="https://drive.google.com/drive/folders/1-kWl8h3O6yA0H4DfyfucaYosEr7OzE23?usp=drive_link" 
-                                   target="_blank" 
-                                   class="text-brand font-medium hover:text-brand-dark hover:underline inline-flex items-center gap-1">
-                                   Buka G-Drive <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                                </a>
-                            </li>
-                            <li>Upload sertifikat Anda & ubah nama file sesuai nama Anda.</li>
-                            <li>Salin link file dan pastikan aksesnya <i>"Siapa saja yang memiliki link"</i>.</li>
-                            <li>Tempel link pada kolom di bawah.</li>
-                        </ol>
-                    </div>
-
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                            <i class="fa-solid fa-link text-xs"></i>
-                        </span>
-                        <input type="url" id="inputSertifikat" required 
-                            placeholder="https://drive.google.com/file/d/..." 
-                            class="shopee-input w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Riwayat Penyakit</label>
-                    <textarea id="inputPenyakit" required rows="2" placeholder="Sertakan surat dokter jika ada. (Ketik - jika tidak ada)" 
-                        class="shopee-input w-full px-3 py-2.5 bg-white border border-gray-300 rounded-btn text-sm focus:outline-none smooth-transition resize-none"></textarea>
-                </div>
-
-                <div class="pt-5 border-t border-gray-100 flex items-center justify-end space-x-3">
-                    <button type="reset" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2.5 px-5 rounded-btn smooth-transition cursor-pointer">
-                        Reset
-                    </button>
-                    <button type="submit" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium py-2.5 px-8 rounded-btn smooth-transition shadow-sm cursor-pointer w-full sm:w-auto text-center">
-                        Kirim Sekarang
-                    </button>
-                </div>
-
-            </form>
-        </div>
-
+  <div class="bg-white rounded-card shadow-sm p-5 border border-gray-100 mb-4 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-1 bg-brand"></div>
+    <div class="flex flex-col gap-3">
+      <h1 class="text-lg sm:text-xl font-medium text-brand-textDark">Pendaftaran Ujian Kenaikan Tingkat (UKT)</h1>
+      <div class="bg-[#f0f9f4] border border-[#cce8d9] rounded-btn p-3">
+        <p class="text-xs text-brand-textGray leading-relaxed">
+          <span class="font-medium block text-brand mb-1"><i class="fa-solid fa-bullhorn mr-1"></i> Panduan Pengisian:</span>
+          <span class="block">• <b>Data Asli:</b> Isi kolom sesuai KTP/KK untuk validasi berkas.</span>
+          <span class="block">• <b>Pilih Kategori:</b> Internal (Pagarnusa Unusia) atau Eksternal (luar Pagarnusa Unusia).</span>
+          <span class="block">• <b>Berkas:</b> Upload dalam format JPG/PNG/PDF, maksimal 3 MB per file.</span>
+        </p>
+      </div>
     </div>
+  </div>
+
+  <div class="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden mb-8">
+    <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+      <h3 class="text-sm font-medium text-brand-textDark flex items-center gap-2"><i class="fa-solid fa-file-lines text-brand text-lg"></i> Rincian Data Peserta</h3>
+      <span class="text-[10px] bg-brand text-white font-medium px-2 py-0.5 rounded uppercase">Wajib</span>
+    </div>
+
+    <form id="formPendaftaran" class="p-5 sm:p-6 space-y-5" novalidate>
+
+      <!-- 1. KATEGORI -->
+      <div>
+        <label class="lb">Kategori Peserta</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="cat"><input type="radio" name="kategori" value="Internal" required>
+            <span><span class="block text-sm font-medium">Internal</span><span class="block text-[11px] text-gray-500">Pagarnusa Unusia</span></span></label>
+          <label class="cat"><input type="radio" name="kategori" value="Eksternal">
+            <span><span class="block text-sm font-medium">Eksternal</span><span class="block text-[11px] text-gray-500">Dari luar Pagarnusa Unusia</span></span></label>
+        </div>
+      </div>
+
+      <div id="secForm" class="hidden space-y-5">
+
+        <!-- DATA UMUM -->
+        <div class="sec">
+          <div class="sec-t"><i class="fa-solid fa-user"></i> Data Diri</div>
+          <div class="space-y-4">
+            <div>
+              <label class="lb">Nama Lengkap</label>
+              <div class="w"><i class="fa-regular fa-user"></i><input type="text" id="inputNama" required placeholder="Sesuai Identitas Asli" class="fi ic"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="lb">Tempat Lahir</label>
+                <div class="w"><i class="fa-solid fa-location-dot"></i><input type="text" id="inputTempatLahir" required placeholder="Contoh: Bogor" class="fi ic"></div>
+              </div>
+              <div>
+                <label class="lb">Tanggal Lahir</label>
+                <div class="w"><i class="fa-regular fa-calendar"></i><input type="date" id="inputTanggalLahir" required class="fi ic"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="lb">No. WhatsApp</label>
+                <div class="w"><i class="fa-brands fa-whatsapp"></i><input type="tel" inputmode="numeric" id="inputWA" required placeholder="Contoh: 08123456789" pattern="[0-9]{9,15}" class="fi ic"></div>
+              </div>
+              <div>
+                <label class="lb">Tingkat Ujian</label>
+                <div class="w">
+                  <select id="inputTypeUjian" required class="fi pr-8">
+                    <option value="" disabled selected>Pilih tingkatan...</option>
+                    <option value="Putih">Putih</option>
+                    <option value="Kuning">Kuning</option>
+                    <option value="Merah">Merah</option>
+                    <option value="Biru/ASPEL">Biru/ASPEL</option>
+                    <option value="Cokelat/PELATIH">Cokelat/PELATIH</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down" style="left:auto;right:.75rem"></i>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="lb">Riwayat Penyakit <span class="text-gray-400 font-normal">(tulis "Tidak ada" jika tidak punya)</span></label>
+              <textarea id="inputPenyakit" required rows="2" placeholder="Contoh: Asma, cedera lutut, atau Tidak ada" class="fi resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUSUS INTERNAL -->
+        <div id="secInternal" class="sec hidden">
+          <div class="sec-t"><i class="fa-solid fa-building-columns"></i> Data Peserta Internal (Pagarnusa Unusia)</div>
+          <div class="space-y-4">
+            <div>
+              <label class="lb">Email Aktif</label>
+              <div class="w"><i class="fa-regular fa-envelope"></i><input type="email" id="inputEmail" required placeholder="Contoh: nama@email.com" class="fi ic"></div>
+            </div>
+            <div>
+              <label class="lb">Alamat Lengkap</label>
+              <textarea id="inputAlamat" required rows="2" placeholder="Nama Jalan, RT/RW, Desa/Kelurahan..." class="fi resize-none"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="lb">Tahun Angkatan</label>
+                <div class="w">
+                  <select id="inputAngkatan" required class="fi pr-8">
+                    <option value="" disabled selected>Pilih angkatan...</option>
+                    <option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down" style="left:auto;right:.75rem"></i>
+                </div>
+              </div>
+              <div>
+                <label class="lb">Rayon / Unit Latihan</label>
+                <div class="w"><i class="fa-solid fa-people-group"></i><input type="text" id="inputRayon" required placeholder="Contoh: Rayon Pagarnusa Unusia" class="fi ic"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUSUS EKSTERNAL -->
+        <div id="secEksternal" class="sec hidden">
+          <div class="sec-t"><i class="fa-solid fa-users"></i> Data Peserta Eksternal</div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="lb">Ranting / Cabang</label>
+                <div class="w"><i class="fa-solid fa-sitemap"></i><input type="text" id="inputRanting" required placeholder="Asal ranting/cabang" class="fi ic"></div>
+              </div>
+              <div>
+                <label class="lb">Nama Pelatih / Pembina</label>
+                <div class="w"><i class="fa-solid fa-chalkboard-user"></i><input type="text" id="inputPelatih" required placeholder="Nama pelatih atau pembina" class="fi ic"></div>
+              </div>
+            </div>
+            <div>
+              <label class="lb">Email Aktif <span class="text-gray-400 font-normal">(untuk info login, disarankan)</span></label>
+              <div class="w"><i class="fa-regular fa-envelope"></i><input type="email" id="inputEmailEks" placeholder="Contoh: nama@email.com" class="fi ic"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SERTIFIKAT -->
+        <div id="boxSertifikat" class="sec">
+          <label class="lb">Upload Sertifikat UKT Sebelumnya <span class="text-gray-400 font-normal">(Wajib)</span></label>
+          <input type="file" id="inputSertifikat" accept="image/*,application/pdf" class="fi">
+        </div>
+
+        <!-- PEMBAYARAN -->
+        <div class="sec">
+          <div class="sec-t"><i class="fa-solid fa-wallet"></i> Pembayaran</div>
+          <div class="bg-[#f0f9f4] border border-[#cce8d9] rounded-btn p-4 mb-4 flex items-center justify-between">
+            <div><p class="text-[11px] text-gray-500">Biaya pendaftaran</p><p class="text-[11px] text-gray-500" id="biayaLabel">Kategori: -</p></div>
+            <p id="biayaNominal" class="text-xl font-black text-brand">Rp0</p>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="lb">Metode Pembayaran</label>
+              <div class="w">
+                <select id="inputMetode" required class="fi pr-8">
+                  <option value="" disabled selected>Pilih metode...</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Transfer">Transfer</option>
+                </select>
+                <i class="fa-solid fa-chevron-down" style="left:auto;right:.75rem"></i>
+              </div>
+            </div>
+            <div id="infoBayar" class="hidden bg-gray-50 border border-gray-200 rounded-btn p-3 text-xs text-gray-600 leading-relaxed text-center"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="lb">Nama Pengirim</label>
+                <div class="w"><i class="fa-regular fa-user"></i><input type="text" id="inputPengirim" required placeholder="Nama sesuai rekening/e-wallet" class="fi ic"></div>
+              </div>
+              <div>
+                <label class="lb">Tanggal Pembayaran</label>
+                <div class="w"><i class="fa-regular fa-calendar"></i><input type="date" id="inputTglBayar" required class="fi ic"></div>
+              </div>
+            </div>
+            <div>
+              <label class="lb">Upload Bukti Pembayaran</label>
+              <input type="file" id="inputBukti" required accept="image/*,application/pdf" class="fi">
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 flex items-center justify-end space-x-3">
+          <button type="reset" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2.5 px-5 rounded-btn smooth-transition">Reset</button>
+          <button type="submit" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium py-2.5 px-8 rounded-btn smooth-transition shadow-sm w-full sm:w-auto text-center">Kirim Sekarang</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 </main>
-<a href="https://api.whatsapp.com/send?phone=6285320685598&text=Assalamualaikum%20Mbak%20Risna%0ASalam%20Pagarnusa%0A%0Asaya%20ingin%20melaporkan%20terkait%20teknis%20pendaftaran" 
-   target="_blank" 
-   class="fixed bottom-6 right-6 md:bottom-8 md:right-8 bg-[#25D366] hover:bg-[#1ebe57] text-white py-3 px-4 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 z-[90] flex items-center gap-2 group animate__animated animate__bounceInUp"
-   aria-label="Hubungi Admin via WhatsApp">
-    <i class="fa-brands fa-whatsapp text-2xl md:text-3xl"></i>
-    <span class="font-medium text-sm hidden sm:block pr-1">Hubungi Admin</span>
+
+<a href="https://api.whatsapp.com/send?phone=6285320685598&text=Assalamualaikum%20Mbak%20Risna%0ASalam%20Pagarnusa%0A%0Asaya%20ingin%20melaporkan%20terkait%20teknis%20pendaftaran" target="_blank" class="fixed bottom-6 right-6 md:bottom-8 md:right-8 bg-[#25D366] hover:bg-[#1ebe57] text-white py-3 px-4 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 z-[90] flex items-center gap-2 animate__animated animate__bounceInUp" aria-label="Hubungi Admin via WhatsApp">
+  <i class="fa-brands fa-whatsapp text-2xl md:text-3xl"></i><span class="font-medium text-sm hidden sm:block pr-1">Hubungi Admin</span>
 </a>
 <footer class="bg-white border-t border-gray-200 py-5 text-center text-xs text-gray-500">
-    <p>© 2026 PAC PSNU PAGARNUSA Kec. Kemang.</p>
-    <p class="mt-1">Dibuat oleh: <a href="https://www.instagram.com/munncyy" target="_blank" class="text-brand hover:underline">ibnu</a></p>
+  <p>© 2026 PAC PSNU PAGARNUSA Kec. Kemang.</p>
+  <p class="mt-1">Dibuat oleh: <a href="https://www.instagram.com/munncyy" target="_blank" class="text-brand hover:underline">ibnu</a></p>
 </footer>
 
 <script>
-// ==========================================
-// CONFIG & HELPER COUNTDOWN FUNCTION
-// ==========================================
-// Target waktu selesai: 26 Juni Jam 23:59 WIB (Zona Waktu Jakarta +07:00)
-const targetDate = new Date("2026-06-26T23:59:00+07:00").getTime();
+// ===== CONFIG =====
+const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbyct0bmmi1dEyC0KAG7j-MA8K5EmM5NTxLo79tfDiHbLTjqUF0346V4zQHCzEAr00ATXw/exec";
+const BIAYA = { Internal: 100000, Eksternal: 125000 };
+const MAX_MB = 3;
+const LINK_GRUP_WA = "https://chat.whatsapp.com/IYjDysceqk0CIzLa1d7P2H";
+const PAY_INFO = {
+  QRIS: {
+    img: "assets/gr.jpeg",
+    text: "Scan QRIS di bawah lalu bayar sesuai nominal."
+  },
+  Transfer: {
+    text: `
+      Transfer ke: <b>Gopay - 083825213975</b>
+      <button onclick="salinGopay()" type="button"
+        style="border:none;background:#e8f5e9;color:#198754;padding:6px 10px;border-radius:6px;cursor:pointer;">
+        <i class="fas fa-copy"></i> Salin
+      </button>
+      <br>
+      a.n. <b>Khalisha</b>
+    `
+  }
+};
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
 
-// Fungsi pengontrol isi komponen banner (Mengatur kondisi Aktif vs Kedaluwarsa)
+function salinGopay() {
+  navigator.clipboard.writeText("083825213975")
+    .then(() => alert("Nomor GoPay berhasil disalin!"))
+    .catch(() => alert("Gagal menyalin nomor."));
+}
+
+// ===== COUNTDOWN (target 14 Desember 2026 23:59 WIB) =====
+const targetDate = new Date("2026-12-14T23:59:00+07:00").getTime();
+
 function renderStaticBannerContent() {
-    const cardEl = document.getElementById('countdown-banner-static');
-    if (!cardEl) return;
+  const el = document.getElementById('countdown-banner-static');
+  if (!el) return;
+  const distance = targetDate - new Date().getTime();
 
-    const now = new Date().getTime();
-    const distance = targetDate - now;
-
-    // --- JIKA WAKTU HABIS (KONDISI EXPIRED) ---
-    if (distance < 0) {
-        cardEl.className = "bg-rose-50 border-2 border-rose-500 rounded-xl shadow-md p-2.5 w-full select-none animate__animated animate__fadeInUp";
-        cardEl.innerHTML = `
-            <div class="flex flex-col items-center justify-center text-center space-y-2">
-                <div class="text-rose-600 flex items-center space-x-1.5">
-                    <i class="fa-solid fa-circle-xmark text-sm animate__animated animate__pulse animate__infinite"></i>
-                    <span class="font-black text-[11px] md:text-xs tracking-wide uppercase">Pendaftaran Telah Ditutup!</span>
-                </div>
-                <a href="https://api.whatsapp.com/send?phone=6285320685598&text=Assalamualaikum%20Mbak%20Risna%2C%20pendaftaran%20di%20sistem%20sudah%20ditutup%20apakah%20masih%20bisa%20menyusul%3F" 
-                   target="_blank" 
-                   class="w-full flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] md:text-xs py-1.5 px-3 rounded-lg shadow transition-all duration-200">
-                    <i class="fa-brands fa-whatsapp text-sm"></i>
-                    <span>Admin</span>
-                </a>
-            </div>
-        `;
-
-        // BLOKIR FORM JIKA WAKTU HABIS
-        const form = document.getElementById('formPendaftaran');
-        if (form) {
-            const elements = form.querySelectorAll('input, select, textarea, button');
-            elements.forEach(el => {
-                el.disabled = true;
-                el.classList.add('opacity-60', 'cursor-not-allowed', 'bg-gray-100');
-            });
-            
-            // Ubah teks & gaya tombol submit
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn) {
-                submitBtn.innerHTML = '<i class="fa-solid fa-lock mr-2"></i> Pendaftaran Ditutup';
-                submitBtn.classList.remove('bg-brand', 'hover:bg-brand-dark');
-                submitBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
-            }
-        }
-        return;
+  // --- Pendaftaran ditutup ---
+  if (distance < 0) {
+    el.className = "cd cd-x";
+    el.innerHTML = `
+      <i class="fa-solid fa-circle-xmark" style="color:#e11d48"></i>
+      <b style="color:#e11d48;text-transform:uppercase"><span class="hidden sm:inline">Pendaftaran </span>Ditutup</b>
+      <a class="cd-a" target="_blank" aria-label="Hubungi Admin"
+         href="https://api.whatsapp.com/send?phone=6285320685598&text=Assalamualaikum%20Mbak%20Risna%2C%20pendaftaran%20di%20sistem%20sudah%20ditutup%20apakah%20masih%20bisa%20menyusul%3F">
+        <i class="fa-brands fa-whatsapp"></i><span class="hidden sm:inline">Admin</span>
+      </a>`;
+    const form = document.getElementById('formPendaftaran');
+    if (form) {
+      form.querySelectorAll('input, select, textarea, button').forEach(x => {
+        x.disabled = true;
+        x.classList.add('opacity-60', 'cursor-not-allowed', 'bg-gray-100');
+      });
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-lock mr-2"></i> Pendaftaran Ditutup';
+        submitBtn.classList.remove('bg-brand', 'hover:bg-brand-dark');
+        submitBtn.classList.add('bg-gray-500', 'hover:bg-gray-600');
+      }
     }
+    return;
+  }
 
-    // --- JIKA WAKTU MASIH ADA (KONDISI AKTIF) ---
-    cardEl.className = "bg-amber-50 border-2 border-amber-400 rounded-xl shadow-md p-2 w-full select-none";
-    
-    const hours = Math.floor(distance / (1000 * 60 * 60));
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+  // --- Hitung mundur (Hari : Jam : Menit) ---
+  const d = Math.floor(distance / 86400000);
+  const h = Math.floor((distance % 86400000) / 3600000);
+  const m = Math.floor((distance % 3600000) / 60000);
+  const pad = n => String(n).padStart(2, '0');
+  const box = (v, l) => `<div class="cd-b"><span class="cd-n">${v}</span><span class="cd-l">${l}</span></div>`;
+  const sep = `<span class="cd-s">:</span>`;
 
-    const cardStyle = "bg-white border border-amber-200 text-rose-600 font-black px-1.5 py-0.5 rounded shadow-sm min-w-[32px] text-center text-xs font-mono block";
-    const labelStyle = "text-[7px] uppercase tracking-wider text-gray-500 block font-bold mb-0.5 text-center";
-    const separatorStyle = "text-amber-500 font-bold px-0.5 text-xs self-end pb-0.5";
-
-    cardEl.innerHTML = `
-        <div class="flex items-center justify-between space-x-1 w-full">
-            <div class="flex items-center space-x-1.5 text-left flex-shrink-0">
-                <div class="flex-shrink-0 text-amber-600 text-sm animate__animated animate__headShake animate__infinite animate__slower">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h4 class="font-black text-gray-800 text-[10px] leading-tight">Sisa Waktu:</h4>
-                    <p class="text-[7px] text-gray-500 font-semibold leading-none mt-0.5">Form Pendaftaran</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-0.5 flex-shrink-0">
-                <div>
-                    <span class="${labelStyle}">Jam</span>
-                    <span class="${cardStyle}">${hours}</span>
-                </div>
-                <span class="${separatorStyle}">:</span>
-                <div>
-                    <span class="${labelStyle}">Menit</span>
-                    <span class="${cardStyle}">${minutes}</span>
-                </div>
-                <span class="${separatorStyle}">:</span>
-                <div>
-                    <span class="${labelStyle}">Detik</span>
-                    <span class="${cardStyle}">${seconds}</span>
-                </div>
-            </div>
-        </div>
-    `;
+  el.className = "cd";
+  el.innerHTML = `
+    <div class="cd-t"><i class="fa-solid fa-hourglass-half"></i><div class="cd-tt"><span>Sisa</span><span>Waktu</span></div></div>
+    ${box(d, 'Hari')}${sep}${box(pad(h), 'Jam')}${sep}${box(pad(m), 'Menit')}`;
 }
 
-function getCountdownString() {
-    const now = new Date().getTime();
-    const distance = targetDate - now;
-    if (distance < 0) return "SUDAH HABIS!";
-    const hours = Math.floor(distance / (1000 * 60 * 60));
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-    return `${hours} Jam  ${minutes} Menit  ${seconds} Detik`;
+// ===== HELPERS =====
+const $ = id => document.getElementById(id);
+const bulanIndo = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tglIndo(iso) {
+  const p = (iso || '').split('-');
+  return p.length === 3 ? `${p[2].padStart(2,'0')} ${bulanIndo[parseInt(p[1],10)-1]} ${p[0]}` : iso;
 }
-
-// ==========================================
-// MAIN DOM CONTENT LOADED
-// ==========================================
-window.addEventListener('DOMContentLoaded', (event) => {
-
-    // Jalankan timer untuk banner di halaman utama secara realtime
-    renderStaticBannerContent();
-    setInterval(renderStaticBannerContent, 1000);
-
-    // --- KODE UNTUK FUNGSI HAMBURGER MENU MOBILE ---
-    const menuToggle = document.getElementById('menu-toggle');
-    const menuClose = document.getElementById('menu-close');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const menuOverlay = document.getElementById('menu-overlay');
-
-    if (menuToggle && menuClose && mobileMenu && menuOverlay) {
-        function bukaMenu() {
-            menuOverlay.classList.remove('hidden');
-            setTimeout(() => {
-                menuOverlay.classList.add('opacity-100');
-                mobileMenu.classList.remove('-translate-x-full');
-            }, 10);
-        }
-
-        function tutupMenu() {
-            mobileMenu.classList.add('-translate-x-full');
-            menuOverlay.classList.remove('opacity-100');
-            setTimeout(() => {
-                menuOverlay.classList.add('hidden');
-            }, 30);
-        }
-
-        menuToggle.addEventListener('click', bukaMenu);
-        menuClose.addEventListener('click', tutupMenu);
-        menuOverlay.addEventListener('click', tutupMenu);
-    }
-
-    // --- KODE UNTUK LOGIKA HIDE/SHOW SERTIFIKAT ---
-    const typeUjianInput = document.getElementById('inputTypeUjian');
-    const sertifikatInput = document.getElementById('inputSertifikat');
-
-    if (typeUjianInput && sertifikatInput) {
-        sertifikatInput.removeAttribute('required');
-        const sertifikatContainer = sertifikatInput.closest('div') || sertifikatInput;
-
-        const toggleSertifikat = () => {
-            if (typeUjianInput.value.toLowerCase().includes('putih')) {
-                sertifikatContainer.style.display = 'none'; 
-                sertifikatInput.value = ''; 
-                sertifikatInput.removeAttribute('required'); 
-            } else {
-                sertifikatContainer.style.display = 'block'; 
-            }
-        };
-
-        toggleSertifikat();
-        typeUjianInput.addEventListener('change', toggleSertifikat);
-    }
-
-    // Modal popup "INFORMASI PENTING ALUR PENDAFTARAN" telah dihapus sesuai permintaan
+// Aktif/nonaktifkan section (input nonaktif tidak divalidasi & tidak dikirim)
+function setSection(el, on) {
+  el.classList.toggle('hidden', !on);
+  el.querySelectorAll('input, select, textarea').forEach(x => x.disabled = !on);
+}
+const toB64 = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(',')[1]);
+  r.onerror = () => rej(new Error('Gagal membaca file ' + f.name));
+  r.readAsDataURL(f);
 });
+function cekFile(f, label) {
+  if (!f) return null;
+  if (f.size > MAX_MB * 1024 * 1024) return `${label} melebihi ${MAX_MB} MB.`;
+  if (!/^(image\/|application\/pdf)/.test(f.type)) return `${label} harus berupa gambar atau PDF.`;
+  return null;
+}
+function peringatan(text) {
+  Swal.fire({ title: 'Periksa Kembali', text, icon: 'warning', confirmButtonColor: '#056839' });
+}
 
-document.getElementById('formPendaftaran').addEventListener('submit', function(e) {
+// ===== MAIN =====
+window.addEventListener('DOMContentLoaded', () => {
+  renderStaticBannerContent();
+  setInterval(renderStaticBannerContent, 1000);
+
+  // Hamburger menu
+  const mt = $('menu-toggle'), mc = $('menu-close'), mm = $('mobile-menu'), mo = $('menu-overlay');
+  if (mt && mc && mm && mo) {
+    const buka = () => { mo.classList.remove('hidden'); setTimeout(() => { mo.classList.add('opacity-100'); mm.classList.remove('-translate-x-full'); }, 10); };
+    const tutup = () => { mm.classList.add('-translate-x-full'); mo.classList.remove('opacity-100'); setTimeout(() => mo.classList.add('hidden'), 30); };
+    mt.addEventListener('click', buka); mc.addEventListener('click', tutup); mo.addEventListener('click', tutup);
+  }
+
+  const form = $('formPendaftaran');
+  const secInternal = $('secInternal'), secEksternal = $('secEksternal');
+  [secInternal, secEksternal].forEach(s => setSection(s, false));
+  $('secForm').querySelectorAll('input, select, textarea').forEach(x => { if (!secInternal.contains(x) && !secEksternal.contains(x)) x.disabled = true; });
+
+  const getKategori = () => (form.querySelector('input[name="kategori"]:checked') || {}).value || '';
+
+  // Kategori -> conditional form + biaya otomatis
+  form.querySelectorAll('input[name="kategori"]').forEach(r => r.addEventListener('change', () => {
+    const k = getKategori();
+    $('secForm').classList.remove('hidden');
+    $('secForm').querySelectorAll('input, select, textarea').forEach(x => x.disabled = false);
+    setSection(secInternal, k === 'Internal');
+    setSection(secEksternal, k === 'Eksternal');
+    $('biayaLabel').textContent = 'Kategori: ' + k;
+    $('biayaNominal').textContent = rp(BIAYA[k]);
+    toggleSertifikat();
+  }));
+
+  // Sertifikat disembunyikan untuk tingkat Putih (peserta baru)
+  function toggleSertifikat() {
+    const box = $('boxSertifikat'), inp = $('inputSertifikat');
+    const putih = $('inputTypeUjian').value.toLowerCase().includes('putih');
+    box.classList.toggle('hidden', putih);
+    inp.disabled = putih;
+    if (putih) inp.value = '';
+  }
+  $('inputTypeUjian').addEventListener('change', toggleSertifikat);
+
+  // Info pembayaran
+  $('inputMetode').addEventListener('change', e => {
+    const box = $('infoBayar'), d = PAY_INFO[e.target.value];
+    if (!d) return;
+    if (e.target.value === 'QRIS') {
+      box.innerHTML = `
+        <p>${d.text || ''}</p>
+        <img src="${d.img}" alt="QRIS Pembayaran" class="mx-auto mt-3 mb-3 max-w-[220px] w-full rounded-lg">
+        <a href="${d.img}" download="QRIS-Pembayaran.jpg"
+           class="inline-flex items-center gap-2 bg-green-600/50 hover:bg-green-600/70 text-green-800 px-4 py-2 rounded-lg font-semibold transition-all duration-200">
+          <i class="fa-solid fa-download"></i> Download QRIS
+        </a>`;
+    } else {
+      box.innerHTML = d.text || '';
+    }
+    box.classList.remove('hidden');
+  });
+
+  form.addEventListener('reset', () => setTimeout(() => {
+    $('secForm').classList.add('hidden');
+    [secInternal, secEksternal].forEach(s => setSection(s, false));
+    $('infoBayar').classList.add('hidden');
+    $('biayaLabel').textContent = 'Kategori: -';
+    $('biayaNominal').textContent = 'Rp0';
+  }, 0));
+
+  // ===== SUBMIT =====
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
-
-    // Mencegah submit secara paksa jika waktu sudah kedaluwarsa
-    const now = new Date().getTime();
-    if (targetDate - now < 0) {
-        Swal.fire({
-            title: 'Gagal!',
-            text: 'Waktu pendaftaran telah ditutup.',
-            icon: 'error',
-            confirmButtonColor: '#d33'
-        });
-        return;
+    if (targetDate - new Date().getTime() < 0) {
+      Swal.fire({ title: 'Gagal!', text: 'Waktu pendaftaran telah ditutup.', icon: 'error', confirmButtonColor: '#d33' });
+      return;
     }
+    if (!getKategori()) return peringatan('Pilih kategori peserta terlebih dahulu.');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
 
-    const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbxUL7aoHX4WWO87mzGKTDB1jZW9g5csu5p0guJvj7sRLeLUqHoj-n69nR8PwARs1x4B/exec"; 
+    const kategori = getKategori();
+    const isInt = kategori === 'Internal';
+    const sertFile = $('inputSertifikat').disabled ? null : $('inputSertifikat').files[0];
+    const buktiFile = $('inputBukti').files[0];
 
-    // Ambil data field
-    const email = document.getElementById('inputEmail').value;
-    const nama = document.getElementById('inputNama').value;
-    const tempatLahir = document.getElementById('inputTempatLahir').value;
-    const tanggalLahir = document.getElementById('inputTanggalLahir').value; 
-    const alamat = document.getElementById('inputAlamat').value;
-    const wa = document.getElementById('inputWA').value;
-    const typeUjian = document.getElementById('inputTypeUjian').value;
-    const angkatan = document.getElementById('inputAngkatan').value;
-    const rayonUnusia = document.getElementById('inputRayonUnusia').value;
-    
-    // Logika pengkondisian untuk sertifikat agar mengirim '-' jika kosong
-    let linkSertifikat = document.getElementById('inputSertifikat').value;
-    if (!linkSertifikat || linkSertifikat.trim() === '') {
-        linkSertifikat = '-';
-    }
+    const err = cekFile(sertFile, 'Sertifikat') || (buktiFile ? cekFile(buktiFile, 'Bukti pembayaran') : 'Bukti pembayaran wajib diupload.');
+    if (err) return peringatan(err);
 
-    const penyakit = document.getElementById('inputPenyakit').value;
-    
-    // PROSES FORMAT TTL INDONESIA
-    const bulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    const parts = tanggalLahir.split('-');
-    const tanggalLahirFormat = parts.length === 3 ? `${parts[2].padStart(2, '0')} ${bulanIndo[parseInt(parts[1], 10) - 1]} ${parts[0]}` : tanggalLahir;
-    const gabungTTL = `${tempatLahir}, ${tanggalLahirFormat}`;
+    const nama = $('inputNama').value.trim();
+    const email = (isInt ? $('inputEmail').value : $('inputEmailEks').value).trim();
+    const ttl = `${$('inputTempatLahir').value.trim()}, ${tglIndo($('inputTanggalLahir').value)}`;
+    const wa = $('inputWA').value.trim();
+    const ujian = $('inputTypeUjian').value;
+    const penyakit = $('inputPenyakit').value.trim();
+    const alamat = isInt ? $('inputAlamat').value.trim() : '-';
+    const angkatan = isInt ? $('inputAngkatan').value : '-';
+    const rayon = isInt ? $('inputRayon').value.trim() : '-';
+    const ranting = isInt ? '-' : $('inputRanting').value.trim();
+    const pelatih = isInt ? '-' : $('inputPelatih').value.trim();
+    const metode = $('inputMetode').value;
+    const pengirim = $('inputPengirim').value.trim();
+    const tglBayar = tglIndo($('inputTglBayar').value);
 
-    // Tampilkan Loading Alert
     Swal.fire({
-        title: 'Mengirim Data...',
-        text: 'Sistem sedang menyimpan data pendaftaran Anda. Mohon tunggu.',
-        icon: 'info',
+      title: 'Mengirim Data...', text: 'Sistem sedang menyimpan data & mengunggah berkas. Mohon tunggu.',
+      icon: 'info', allowOutsideClick: false, showConfirmButton: false, didOpen: () => Swal.showLoading()
+    });
+
+    try {
+      const fd = new FormData();
+      const f = { kategori, nama, email, ttl, alamat, no: wa, ujian, penyakit, angkatan, rayon, ranting, pelatih, biaya: BIAYA[kategori], metode, pengirim, tglBayar };
+      Object.entries(f).forEach(([k, v]) => fd.append(k, v));
+      if (sertFile) { fd.append('sertifikatB64', await toB64(sertFile)); fd.append('sertifikatName', sertFile.name); fd.append('sertifikatMime', sertFile.type); }
+      fd.append('buktiB64', await toB64(buktiFile)); fd.append('buktiName', buktiFile.name); fd.append('buktiMime', buktiFile.type);
+
+      const response = await fetch(URL_WEB_APP, { method: 'POST', body: fd });
+      if (!response.ok) throw new Error('Respon dari server Apps Script tidak menanggapi dengan baik.');
+      const data = await response.json();
+      if (data.result !== "success") throw new Error(data.error || 'Terjadi kesalahan sistem internal pada Google Apps Script.');
+
+      localStorage.setItem('sesiPeserta', JSON.stringify({
+        nama, email, password: data.password || '', sabuk: ujian, status: "Pending / Proses Verifikasi",
+        ttl, whatsapp: wa, angkatan, alamat, sertifikat: data.sertifikatUrl || '-',
+        rayonUnusia: isInt ? 'Ya' : 'Bukan', riwayatPenyakit: penyakit,
+        kategori, biaya: BIAYA[kategori], ranting, pelatih, metodeBayar: metode, buktiBayar: data.buktiUrl || '-'
+      }));
+
+      Swal.fire({
+        title: 'Yey, Berhasil!',
+        text: 'Pendaftaran UKT Anda berhasil disimpan. Silakan klik tombol di bawah untuk bergabung ke grup WhatsApp peserta UKT.',
+        imageUrl: 'assets/talen.webp',
+        imageWidth: 120,
+        imageHeight: 120,
+        imageAlt: 'Ikon Berhasil',
+        confirmButtonColor: '#056839',
+        confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> Gabung Grup WhatsApp',
         allowOutsideClick: false,
-        showConfirmButton: false,
-        didOpen: () => {
-            Swal.showLoading();
-        }
-    });
+        allowEscapeKey: false,
+        customClass: { popup: 'animate__animated animate__zoomIn' }
+      }).then(r => {
+        if (r.isConfirmed) window.location.href = LINK_GRUP_WA;
+      });
 
-    const targetPayload = new FormData();
-    targetPayload.append('nama', nama);
-    targetPayload.append('email', email);
-    targetPayload.append('ttl', gabungTTL); 
-    targetPayload.append('alamat', alamat);
-    targetPayload.append('no', wa.toString());
-    targetPayload.append('ujian', typeUjian);
-    targetPayload.append('angkatan', angkatan);
-    targetPayload.append('rayon', rayonUnusia);
-    targetPayload.append('riwayat', penyakit);
-    targetPayload.append('sertifikatUrl', linkSertifikat); 
-
-    fetch(URL_WEB_APP, {
-        method: 'POST',
-        body: targetPayload
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Respon dari server Apps Script tidak menanggapi dengan baik.');
-        }
-        return response.json();
-    })
-    .then(data => {
-        if (data.result === "success") {
-            const payloadSesi = {
-                nama: nama,
-                email: email,
-                password: data.password || '', 
-                sabuk: typeUjian, 
-                status: "Pending / Proses Verifikasi", 
-                ttl: gabungTTL,
-                whatsapp: wa,
-                angkatan: angkatan,
-                alamat: alamat,
-                sertifikat: linkSertifikat, 
-                rayonUnusia: rayonUnusia,
-                riwayatPenyakit: penyakit 
-            };
-            
-            localStorage.setItem('sesiPeserta', JSON.stringify(payloadSesi));
-
-            Swal.fire({
-                title: 'Yey, Berhasil',
-                text: 'Silahkan Cek email anda untuk mendapatkan informasi login',
-                imageUrl: 'https://lh3.googleusercontent.com/d/1ACAcv5uqyafVEnVGFvhIOfs8PyqPwa9x',
-                imageWidth: 120,
-                imageHeight: 120,
-                imageAlt: 'Ikon Berhasil',
-                confirmButtonColor: '#056839',
-                confirmButtonText: 'Login',
-                customClass: {
-                    popup: 'animate__animated animate__zoomIn' 
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = 'login.html'; 
-                }
-            });
-        } else {
-            throw new Error(data.error || 'Terjadi kesalahan sistem internal pada Google Apps Script.');
-        }
-    })
-    .catch(error => {
-        Swal.fire({
-            title: 'Gagal Mengirim Data!',
-            text: 'Penyebab: ' + error.message + ' (Periksa koneksi internet atau deploy ulang Apps Script Anda)',
-            icon: 'error',
-            confirmButtonColor: '#d33'
-        });
-    });
+    } catch (error) {
+      Swal.fire({
+        title: 'Gagal Mengirim Data!',
+        text: 'Penyebab: ' + error.message + ' (Periksa koneksi internet atau deploy ulang Apps Script Anda)',
+        icon: 'error',
+        confirmButtonColor: '#d33'
+      });
+    }
+  });
 });
 </script>
 </body>

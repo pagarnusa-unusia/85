@@ -228,6 +228,14 @@ input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.6}
               </div>
             </div>
             <div>
+              <label class="lb">Alamat Lengkap</label>
+              <textarea id="inputAlamatEks" required rows="2" placeholder="Nama Jalan, RT/RW, Desa/Kelurahan..." class="fi resize-none"></textarea>
+            </div>
+            <div>
+              <label class="lb">Tahun Angkatan</label>
+              <div class="w"><i class="fa-regular fa-calendar"></i><input type="number" inputmode="numeric" id="inputAngkatanEks" required min="1990" max="2026" placeholder="Contoh: 2023" class="fi ic"></div>
+            </div>
+            <div>
               <label class="lb">Email Aktif <span class="text-gray-400 font-normal">(untuk info login, disarankan)</span></label>
               <div class="w"><i class="fa-regular fa-envelope"></i><input type="email" id="inputEmailEks" placeholder="Contoh: nama@email.com" class="fi ic"></div>
             </div>
@@ -494,8 +502,8 @@ window.addEventListener('DOMContentLoaded', () => {
     const wa = $('inputWA').value.trim();
     const ujian = $('inputTypeUjian').value;
     const penyakit = $('inputPenyakit').value.trim();
-    const alamat = isInt ? $('inputAlamat').value.trim() : '-';
-    const angkatan = isInt ? $('inputAngkatan').value : '-';
+    const alamat = isInt ? $('inputAlamat').value.trim() : $('inputAlamatEks').value.trim();
+    const angkatan = isInt ? $('inputAngkatan').value : $('inputAngkatanEks').value.trim();
     const rayon = isInt ? $('inputRayon').value.trim() : '-';
     const ranting = isInt ? '-' : $('inputRanting').value.trim();
     const pelatih = isInt ? '-' : $('inputPelatih').value.trim();

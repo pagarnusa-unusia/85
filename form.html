@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pendaftaran Santri Baru - PAC PSNU Pagarnusa Kemang</title>
-    <link rel="icon" href="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ">
+    <link rel="icon" href="logopn.png">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Plus Jakarta Sans agar nyaman & modern dibaca di HP -->
+    <!-- Google Fonts: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #e8f2ee; /* Latar hijau lembut khas Pagarnusa Kemang */
+            background-color: #e8f2ee;
         }
         .bg-pn-hf {
-            background-color: #131633; /* Navy gelap sesuai header/footer web PAC */
+            background-color: #131633;
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(-6px); }
@@ -30,11 +30,11 @@
 </head>
 <body class="min-h-screen flex flex-col text-slate-800 antialiased">
 
-    <!-- Header Bersih & Profesional -->
+    <!-- Header -->
     <header class="bg-white py-3 sticky top-0 z-50 shadow-sm border-b border-slate-200/80">
         <div class="max-w-5xl mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center space-x-3">
-                <img src="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ" alt="Logo Pagar Nusa" class="h-10 w-auto object-contain">
+                <img src="logopn.png" alt="Logo Pagar Nusa" class="h-10 w-auto object-contain">
                 <div class="text-left border-l-2 border-emerald-600 pl-3">
                     <h1 class="text-sm md:text-base font-extrabold text-[#131633] leading-tight uppercase tracking-tight">PAC PSNU PAGARNUSA</h1>
                     <p class="text-emerald-700 font-bold text-[11px] tracking-[0.15em] uppercase mt-0.5">Kecamatan Kemang</p>
@@ -47,15 +47,12 @@
         </div>
     </header>
 
-    <!-- Main Content Form -->
+    <!-- Main Content -->
     <main class="flex-grow max-w-xl mx-auto w-full px-4 py-8 md:py-10">
-        
-        <!-- Kartu Utama Formulir -->
         <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xl shadow-slate-900/5 overflow-hidden">
-            
+
             <!-- Banner Header Kartu -->
             <div class="bg-gradient-to-r from-[#007b3d] to-[#045d30] px-6 py-7 text-center text-white relative overflow-hidden">
-                <!-- Dekorasi halus -->
                 <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
                 <div class="absolute -left-6 -bottom-8 w-24 h-24 rounded-full bg-amber-400/15 pointer-events-none"></div>
 
@@ -64,91 +61,124 @@
                 </div>
                 <h2 class="text-xl md:text-2xl font-extrabold uppercase tracking-tight">Formulir Pendaftaran Santri</h2>
                 <p class="text-xs md:text-sm text-emerald-100 mt-1.5 max-w-md mx-auto leading-relaxed">
-                    Assalamu'alaikum Bapak/Ibu Wali Santri. Silakan isi data putra/putri Anda dengan benar untuk pendataan resmi anggota Pagar Nusa.
+                    Assalamu'alaikum Bapak/Ibu Wali Santri. Silakan isi data dengan benar untuk pendataan resmi anggota Pagar Nusa.
                 </p>
             </div>
 
-            <!-- Panduan Singkat Wali Santri -->
-            <div class="bg-amber-50/80 border-b border-amber-200/70 px-6 py-3 flex items-start gap-2.5 text-xs text-amber-900">
+            <!-- Panduan Singkat -->
+            <div id="infoBanner" class="bg-amber-50/80 border-b border-amber-200/70 px-6 py-3 flex items-start gap-2.5 text-xs text-amber-900">
                 <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 text-sm"></i>
                 <p class="leading-relaxed">
-                    Pastikan <strong>Nama Lengkap</strong> ditulis sesuai akta/KK untuk keperluan administrasi sabuk dan E-KTA.
+                    Setelah klik <strong>Simpan Data Pendaftaran</strong>, sistem akan otomatis menerbitkan <strong>Surat Pernyataan (PDF)</strong> dan menampilkan tautan <strong>Grup WhatsApp</strong> sesuai tempat latihan.
                 </p>
             </div>
 
-            <!-- Form dimulai di sini (Logika & Atribut Tetap 100% Sama) -->
-            <form id="databaseForm" class="p-6 md:p-8 space-y-6">
-                
-                <!-- 1. Input Nama -->
+            <!-- ================= FORM PENDAFTARAN ================= -->
+            <form id="databaseForm" class="p-6 md:p-8 space-y-5">
+
+                <!-- 1. Nama Lengkap -->
                 <div>
                     <label for="nama" class="flex items-center justify-between text-sm font-bold text-slate-800 mb-1.5">
-                        <span><i class="fa-regular fa-address-card text-[#007b3d] mr-1.5"></i> Nama Lengkap Santri</span>
-                        <span class="text-[11px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">Wajib diisi</span>
+                        <span><i class="fa-regular fa-address-card text-[#007b3d] mr-1.5"></i> Nama Lengkap</span>
+                        <span class="text-[11px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">Wajib</span>
                     </label>
-                    <input type="text" id="nama" name="nama" required placeholder="Contoh: Muhammad Rizky Pratama" 
+                    <input type="text" id="nama" name="nama" required placeholder="Contoh: Muhammad Rizky Pratama"
                         class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all">
                 </div>
 
-                <!-- 2. Input Kelas/Semester -->
-                <div>
-                    <label for="kelas_semester" class="flex items-center justify-between text-sm font-bold text-slate-800 mb-1.5">
-                        <span><i class="fa-solid fa-graduation-cap text-[#007b3d] mr-1.5"></i> Kelas / Semester Saat Ini</span>
-                        <span class="text-[11px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">Wajib dipilih</span>
-                    </label>
-                    <div class="relative">
-                        <select id="kelas_semester" name="kelas_semester" required
-                            class="w-full appearance-none border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all bg-white cursor-pointer pr-10">
-                            <option value="" disabled selected>-- Pilih Tingkatan Kelas / Semester --</option>
-                            <option value="1">Kelas / Semester 1</option>
-                            <option value="2">Kelas / Semester 2</option>
-                            <option value="3">Kelas / Semester 3</option>
-                            <option value="4">Kelas / Semester 4</option>
-                            <option value="5">Kelas / Semester 5</option>
-                            <option value="6">Kelas / Semester 6</option>
-                            <option value="7">Semester 7</option>
-                            <option value="8">Semester 8</option>
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                <!-- 2. Tingkat Pendidikan & 3. Kelas / Semester -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="tingkat_pendidikan" class="flex items-center justify-between text-sm font-bold text-slate-800 mb-1.5">
+                            <span><i class="fa-solid fa-school-flag text-[#007b3d] mr-1.5"></i> Tingkat Pendidikan</span>
+                        </label>
+                        <div class="relative">
+                            <select id="tingkat_pendidikan" name="tingkat_pendidikan" required
+                                class="w-full appearance-none border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all bg-white cursor-pointer pr-10">
+                                <option value="" disabled selected>-- Pilih Jenjang --</option>
+                                <option value="SD / MI">SD / MI</option>
+                                <option value="SMP / MTs">SMP / MTs</option>
+                                <option value="SMA / MA / SMK">SMA / MA / SMK</option>
+                                <option value="Perguruan Tinggi">Perguruan Tinggi / Mahasiswa</option>
+                                <option value="Pesantren / Umum">Pesantren / Umum</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1.5">
-                        *Pilih angka <strong>1–6</strong> untuk siswa SD/MI, atau <strong>1–8</strong> untuk mahasiswa.
-                    </p>
+
+                    <div>
+                        <label for="kelas_semester" class="flex items-center justify-between text-sm font-bold text-slate-800 mb-1.5">
+                            <span><i class="fa-solid fa-graduation-cap text-[#007b3d] mr-1.5"></i> Kelas / Semester</span>
+                        </label>
+                        <div class="relative">
+                            <select id="kelas_semester" name="kelas_semester" required disabled
+                                class="w-full appearance-none border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all bg-white disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer pr-10">
+                                <option value="" disabled selected>Pilih jenjang dahulu</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 3. Pilihan Rayon / Ranting (Radio Button bergaya Kartu Interaktif) -->
+                <!-- 4. Berat Badan & 5. Tinggi Badan -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="berat_badan" class="block text-sm font-bold text-slate-800 mb-1.5">
+                            <i class="fa-solid fa-weight-scale text-[#007b3d] mr-1.5"></i> Berat Badan
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="berat_badan" name="berat_badan" required min="10" max="200" step="0.1" placeholder="Contoh: 45"
+                                class="w-full border border-slate-300 rounded-xl pl-4 pr-11 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all">
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-bold text-slate-400">kg</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="tinggi_badan" class="block text-sm font-bold text-slate-800 mb-1.5">
+                            <i class="fa-solid fa-ruler-vertical text-[#007b3d] mr-1.5"></i> Tinggi Badan
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="tinggi_badan" name="tinggi_badan" required min="70" max="230" step="1" placeholder="Contoh: 155"
+                                class="w-full border border-slate-300 rounded-xl pl-4 pr-11 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all">
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-bold text-slate-400">cm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Pilihan Ranting / Rayon -->
                 <div class="bg-slate-50/90 p-4 md:p-5 rounded-xl border border-slate-200/80">
                     <label class="block text-sm font-bold text-slate-800 mb-1">
-                        <i class="fa-solid fa-sitemap text-[#007b3d] mr-1.5"></i> Tempat Latihan (Kategori)
+                        <i class="fa-solid fa-sitemap text-[#007b3d] mr-1.5"></i> Ranting / Rayon (Tempat Latihan)
                     </label>
-                    <p class="text-xs text-slate-500 mb-3.5">Pilih salah satu lokasi tempat putra/putri Anda berlatih:</p>
-                    
+                    <p class="text-xs text-slate-500 mb-3.5">Pilih kategori tempat latihan santri:</p>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Opsi Rayon -->
                         <label class="relative flex items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer hover:border-emerald-500 has-[:checked]:border-[#007b3d] has-[:checked]:bg-emerald-50/60 transition-all shadow-sm">
-                            <input type="radio" name="kategori" value="Rayon" id="radioRayon" required class="w-4 h-4 mt-0.5 accent-[#007b3d] focus:ring-[#007b3d]">
+                            <input type="radio" name="kategori" value="Rayon" id="radioRayon" required class="w-4 h-4 mt-0.5 accent-[#007b3d]">
                             <div class="ml-3">
                                 <span class="block text-sm font-bold text-slate-900">Rayon</span>
-                                <span class="block text-[11px] text-slate-500 mt-0.5 leading-snug">Latihan di Sekolah, Kampus, atau Ponpes</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5 leading-snug">Sekolah, Kampus, atau Ponpes</span>
                             </div>
                         </label>
 
-                        <!-- Opsi Ranting -->
                         <label class="relative flex items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white cursor-pointer hover:border-emerald-500 has-[:checked]:border-[#007b3d] has-[:checked]:bg-emerald-50/60 transition-all shadow-sm">
-                            <input type="radio" name="kategori" value="Ranting" id="radioRanting" required class="w-4 h-4 mt-0.5 accent-[#007b3d] focus:ring-[#007b3d]">
+                            <input type="radio" name="kategori" value="Ranting" id="radioRanting" required class="w-4 h-4 mt-0.5 accent-[#007b3d]">
                             <div class="ml-3">
                                 <span class="block text-sm font-bold text-slate-900">Ranting</span>
-                                <span class="block text-[11px] text-slate-500 mt-0.5 leading-snug">Latihan di Wilayah Desa / Perumahan</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5 leading-snug">Wilayah Desa / Perumahan</span>
                             </div>
                         </label>
                     </div>
                 </div>
 
-                <!-- 4. Pilihan Nama Rayon (Disembunyikan secara default) -->
+                <!-- Dropdown Nama Rayon -->
                 <div id="wrapRayon" class="hidden animate-fadeIn bg-emerald-50/60 p-4 rounded-xl border border-emerald-200">
                     <label for="pilihan_rayon" class="block text-sm font-bold text-emerald-950 mb-1.5">
-                        <i class="fa-solid fa-school text-[#007b3d] mr-1.5"></i> Pilih Nama Sekolah / Kampus / Ponpes (Rayon)
+                        <i class="fa-solid fa-school text-[#007b3d] mr-1.5"></i> Pilih Nama Rayon
                     </label>
                     <div class="relative">
                         <select id="pilihan_rayon" name="nama_utusan"
@@ -168,10 +198,10 @@
                     </div>
                 </div>
 
-                <!-- 5. Pilihan Nama Ranting (Disembunyikan secara default) -->
+                <!-- Dropdown Nama Ranting -->
                 <div id="wrapRanting" class="hidden animate-fadeIn bg-emerald-50/60 p-4 rounded-xl border border-emerald-200">
                     <label for="pilihan_ranting" class="block text-sm font-bold text-emerald-950 mb-1.5">
-                        <i class="fa-solid fa-map-location-dot text-[#007b3d] mr-1.5"></i> Pilih Nama Wilayah / Desa (Ranting)
+                        <i class="fa-solid fa-map-location-dot text-[#007b3d] mr-1.5"></i> Pilih Nama Ranting
                     </label>
                     <div class="relative">
                         <select id="pilihan_ranting" name="nama_utusan"
@@ -193,9 +223,20 @@
                     </div>
                 </div>
 
+                <!-- 7. No WhatsApp -->
+                <div>
+                    <label for="no_whatsapp" class="flex items-center justify-between text-sm font-bold text-slate-800 mb-1.5">
+                        <span><i class="fa-brands fa-whatsapp text-[#007b3d] mr-1.5"></i> No. WhatsApp Aktif (Santri / Wali)</span>
+                        <span class="text-[11px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">Wajib</span>
+                    </label>
+                    <input type="tel" id="no_whatsapp" name="no_whatsapp" required pattern="^(08|628)[0-9]{8,12}$" placeholder="Contoh: 081234567890"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b3d]/30 focus:border-[#007b3d] transition-all">
+                    <p class="text-[11px] text-slate-500 mt-1">Gunakan angka saja, awali dengan <strong>08</strong>.</p>
+                </div>
+
                 <!-- Tombol Submit -->
-                <div class="pt-3">
-                    <button type="submit" class="w-full bg-[#007b3d] hover:bg-[#056132] text-white font-bold py-3.5 px-6 rounded-xl hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-900/20 transition-all duration-200 uppercase text-sm tracking-wider shadow-md flex items-center justify-center gap-2">
+                <div class="pt-2">
+                    <button type="submit" id="btnSubmit" class="w-full bg-[#007b3d] hover:bg-[#056132] disabled:bg-slate-400 text-white font-bold py-3.5 px-6 rounded-xl hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-900/20 transition-all duration-200 uppercase text-sm tracking-wider shadow-md flex items-center justify-center gap-2">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>Simpan Data Pendaftaran</span>
                     </button>
@@ -204,25 +245,122 @@
                     </p>
                 </div>
             </form>
+
+            <!-- ================= PANEL SUKSES + SURAT PERNYATAAN + LINK GRUP ================= -->
+            <div id="successPanel" class="hidden animate-fadeIn p-6 md:p-8 space-y-5">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-[#007b3d] mb-3">
+                        <i class="fa-solid fa-circle-check text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900">Pendaftaran Berhasil!</h3>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Data santri <strong id="resNama" class="text-slate-800"></strong> telah tercatat.
+                    </p>
+                    <div class="inline-block mt-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3.5 py-1.5 rounded-full">
+                        ID Registrasi: <span id="resId"></span>
+                    </div>
+                </div>
+
+                <!-- Kartu 1: Surat Pernyataan Otomatis -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-file-pdf text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Surat Pernyataan Santri Baru</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed mt-0.5">
+                                Surat pernyataan otomatis sudah dibuat. Unduh, cetak, lalu tanda tangani bersama Orang Tua/Wali untuk diserahkan kepada pelatih.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <a id="btnDownloadPdf" href="#" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 bg-[#131633] hover:bg-slate-800 text-white text-xs font-bold py-3 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-download"></i> Unduh PDF
+                        </a>
+                        <a id="btnViewPdf" href="#" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold py-3 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-eye"></i> Lihat Surat
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kartu 2: Link Grup WhatsApp Sesuai Rayon / Ranting -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-[#25D366]/20 text-[#075E54] flex items-center justify-center shrink-0">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-emerald-950">Grup WhatsApp <span id="resUtusan"></span></h4>
+                            <p class="text-xs text-emerald-800/80 leading-relaxed mt-0.5">
+                                Silakan bergabung ke grup koordinasi jadwal latihan dan informasi resmi tempat latihan Anda.
+                            </p>
+                        </div>
+                    </div>
+
+                    <a id="btnJoinGrup" href="#" target="_blank" rel="noopener noreferrer"
+                        class="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-bold py-3 px-4 rounded-xl shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Gabung Grup WhatsApp Sekarang</span>
+                    </a>
+                    <p id="msgNoGrup" class="hidden text-xs text-amber-800 bg-amber-100/80 border border-amber-200 rounded-lg px-3 py-2">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Tautan grup WhatsApp untuk lokasi ini belum diatur di Spreadsheet. Silakan hubungi pelatih setempat.
+                    </p>
+                </div>
+
+                <button type="button" id="btnDaftarLagi"
+                    class="w-full text-xs font-bold text-slate-600 hover:text-[#007b3d] py-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 transition">
+                    <i class="fa-solid fa-rotate-left mr-1.5"></i> Daftarkan Santri Lainnya
+                </button>
+            </div>
         </div>
     </main>
 
-    <!-- Footer Standar & Bersih (Senada dengan web PAC Kemang) -->
+    <!-- Footer -->
     <footer class="bg-pn-hf text-slate-300 py-8 text-xs text-center border-t border-slate-800 mt-auto">
         <div class="max-w-5xl mx-auto px-4 flex flex-col items-center">
-            <img src="https://lh3.googleusercontent.com/d/1drM76LlU3sdqpwo-Urq7ZULoyORC0UMQ" alt="Logo Pagar Nusa" class="h-11 w-auto object-contain mb-2.5 opacity-95">
+            <img src="logopn.png" alt="Logo Pagar Nusa" class="h-11 w-auto object-contain mb-2.5 opacity-95">
             <p class="font-extrabold text-white mb-1 uppercase tracking-wider text-xs">PAC PSNU PAGAR NUSA KECAMATAN KEMANG</p>
             <p class="text-slate-400 text-[11px]">&copy; 2026 Media PAC Pagarnusa Kecamatan Kemang.</p>
         </div>
     </footer>
 
 <script>
-    // 1. Logika Tampilan Conditional Form (Rayon/Ranting) - TIDAK DIUBAH
-    const radioRayon = document.getElementById('radioRayon');
-    const radioRanting = document.getElementById('radioRanting');
-    const wrapRayon = document.getElementById('wrapRayon');
-    const wrapRanting = document.getElementById('wrapRanting');
-    const selectRayon = document.getElementById('pilihan_rayon');
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP HASIL DEPLOY BARU ANDA
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxC0gZRU783VBi7i51wU9PduM0hrpyEo_qnJVBCR7Bq8Ulz9sfn08E273ep1TytTDRW/exec';
+
+    // 1. Opsi Kelas / Semester Dinamis Berdasarkan Tingkat Pendidikan
+    const opsiKelas = {
+        'SD / MI': ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
+        'SMP / MTs': ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+        'SMA / MA / SMK': ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+        'Perguruan Tinggi': ['Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6', 'Semester 7', 'Semester 8', 'Semester 8+'],
+        'Pesantren / Umum': ['Santri Pemula', 'Santri Menengah', 'Umum / Non-Sekolah']
+    };
+
+    const selectTingkat = document.getElementById('tingkat_pendidikan');
+    const selectKelas   = document.getElementById('kelas_semester');
+
+    selectTingkat.addEventListener('change', () => {
+        const daftar = opsiKelas[selectTingkat.value] || [];
+        selectKelas.innerHTML = '<option value="" disabled selected>-- Pilih Kelas / Semester --</option>';
+        daftar.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item;
+            opt.textContent = item;
+            selectKelas.appendChild(opt);
+        });
+        selectKelas.disabled = false;
+    });
+
+    // 2. Logika Conditional Form (Rayon / Ranting)
+    const radioRayon    = document.getElementById('radioRayon');
+    const radioRanting  = document.getElementById('radioRanting');
+    const wrapRayon     = document.getElementById('wrapRayon');
+    const wrapRanting   = document.getElementById('wrapRanting');
+    const selectRayon   = document.getElementById('pilihan_rayon');
     const selectRanting = document.getElementById('pilihan_ranting');
 
     function aturTampilanForm() {
@@ -230,73 +368,152 @@
             wrapRayon.classList.remove('hidden');
             selectRayon.setAttribute('required', 'true');
             selectRayon.disabled = false;
-            
+
             wrapRanting.classList.add('hidden');
             selectRanting.removeAttribute('required');
             selectRanting.disabled = true;
-            selectRanting.value = "";
+            selectRanting.value = '';
         } else if (radioRanting.checked) {
             wrapRanting.classList.remove('hidden');
             selectRanting.setAttribute('required', 'true');
             selectRanting.disabled = false;
-            
+
             wrapRayon.classList.add('hidden');
             selectRayon.removeAttribute('required');
             selectRayon.disabled = true;
-            selectRayon.value = "";
+            selectRayon.value = '';
         }
     }
 
     radioRayon.addEventListener('change', aturTampilanForm);
     radioRanting.addEventListener('change', aturTampilanForm);
 
-    // 2. Logika Pengiriman Data Ke Google Spreadsheet - TIDAK DIUBAH
-    const scriptURL = 'https://script.google.com/macros/s/AKfycbxLs1nDf7wYLjp_QV0IqT9VSqq4iVTDWy_5fAJShgIzqk5VAJQ9H8Ep7rDrFeoQznuq/exec'; 
-    const form = document.getElementById('databaseForm');
-    const btnSubmit = form.querySelector('button[type="submit"]');
+    // 3. Sinkronisasi otomatis daftar Rayon & Ranting dari Spreadsheet (tab Link_Grup)
+    async function sinkronDaftarUtusan() {
+        if (!scriptURL.startsWith('https://script.google.com/')) return;
+        try {
+            const res = await fetch(scriptURL + '?action=get_utusan');
+            const json = await res.json();
+            if (json.status === 'success') {
+                if (Array.isArray(json.rayon) && json.rayon.length > 0) {
+                    isiDropdown(selectRayon, '-- Silakan Pilih Rayon --', json.rayon);
+                }
+                if (Array.isArray(json.ranting) && json.ranting.length > 0) {
+                    isiDropdown(selectRanting, '-- Silakan Pilih Ranting --', json.ranting);
+                }
+            }
+        } catch (err) {
+            console.warn('Menggunakan daftar Rayon/Ranting bawaan:', err);
+        }
+    }
 
-    form.addEventListener('submit', e => {
+    function isiDropdown(selectEl, placeholder, items) {
+        selectEl.innerHTML = `<option value="" disabled selected>${placeholder}</option>`;
+        items.forEach(nama => {
+            const opt = document.createElement('option');
+            opt.value = nama;
+            opt.textContent = nama;
+            selectEl.appendChild(opt);
+        });
+    }
+
+    sinkronDaftarUtusan();
+
+    // 4. Sanitasi input No WhatsApp agar hanya menerima angka
+    const inputWa = document.getElementById('no_whatsapp');
+    inputWa.addEventListener('input', () => {
+        inputWa.value = inputWa.value.replace(/[^0-9]/g, '');
+    });
+
+    // 5. Submit Form -> Buat Surat Pernyataan PDF + Baca Link Grup WA
+    const form         = document.getElementById('databaseForm');
+    const infoBanner   = document.getElementById('infoBanner');
+    const successPanel = document.getElementById('successPanel');
+    const btnSubmit    = document.getElementById('btnSubmit');
+
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         btnSubmit.disabled = true;
-        btnSubmit.innerText = 'Mengirim Data...';
+        btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan & Membuat Surat...</span>';
 
-        // Tangkap isi form
         const formData = new FormData(form);
-
-        // Bungkus data ke format JSON untuk Kode.gs
         const payload = {
-            action: "add_database",
             nama: formData.get('nama'),
+            tingkat_pendidikan: formData.get('tingkat_pendidikan'),
             kelas_semester: formData.get('kelas_semester'),
+            berat_badan: formData.get('berat_badan'),
+            tinggi_badan: formData.get('tinggi_badan'),
             kategori: formData.get('kategori'),
-            nama_utusan: formData.get('nama_utusan')
+            nama_utusan: formData.get('nama_utusan'),
+            no_whatsapp: formData.get('no_whatsapp')
         };
 
-        // Kirim data dengan mode 'no-cors'
-        fetch(scriptURL, { 
-            method: 'POST', 
-            mode: 'no-cors', // <-- KUNCI PERBAIKAN: Mencegah isu CORS Google Apps Script
-            headers: {
-                'Content-Type': 'text/plain;charset=utf-8'
-            },
-            body: JSON.stringify(payload)
-        })
-        .then(() => {
-            // Karena mode 'no-cors', jika sampai ke .then() berarti data sudah terkirim
-            alert('Data berhasil disimpan ke Database!');
-            form.reset();
-            wrapRayon.classList.add('hidden');
-            wrapRanting.classList.add('hidden');
-        })
-        .catch(error => {
-            console.error('Error!', error.message);
-            alert('Gagal menyimpan data, periksa koneksi internet Anda.');
-        })
-        .finally(() => {
+        try {
+            // Tanpa 'no-cors' agar respons JSON (link PDF & link Grup WA) bisa dibaca
+            const response = await fetch(scriptURL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (result.status !== 'success') {
+                throw new Error(result.message || 'Terjadi kesalahan pada server.');
+            }
+
+            // Isi data panel sukses
+            document.getElementById('resNama').textContent = result.nama;
+            document.getElementById('resId').textContent = result.id_pendaftaran;
+            document.getElementById('resUtusan').textContent = `${result.kategori} ${result.nama_utusan}`;
+
+            document.getElementById('btnDownloadPdf').href = result.pdf_download_url;
+            document.getElementById('btnViewPdf').href = result.pdf_view_url;
+
+            const btnJoinGrup = document.getElementById('btnJoinGrup');
+            const msgNoGrup   = document.getElementById('msgNoGrup');
+            const linkValid   = result.link_grup && result.link_grup.startsWith('http') && !result.link_grup.includes('GANTI_LINK');
+
+            if (linkValid) {
+                btnJoinGrup.href = result.link_grup;
+                btnJoinGrup.classList.remove('hidden');
+                msgNoGrup.classList.add('hidden');
+            } else {
+                btnJoinGrup.classList.add('hidden');
+                msgNoGrup.classList.remove('hidden');
+            }
+
+            // Tampilkan panel sukses
+            form.classList.add('hidden');
+            infoBanner.classList.add('hidden');
+            successPanel.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Gagal menyimpan data: ' + error.message);
+        } finally {
             btnSubmit.disabled = false;
-            btnSubmit.innerText = 'Simpan Data';
-        });
+            btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Simpan Data Pendaftaran</span>';
+        }
+    });
+
+    // 6. Reset untuk mendaftarkan santri lainnya
+    document.getElementById('btnDaftarLagi').addEventListener('click', () => {
+        form.reset();
+        selectKelas.innerHTML = '<option value="" disabled selected>Pilih jenjang dahulu</option>';
+        selectKelas.disabled = true;
+        wrapRayon.classList.add('hidden');
+        wrapRanting.classList.add('hidden');
+
+        successPanel.classList.add('hidden');
+        form.classList.remove('hidden');
+        infoBanner.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 </script>
 </body>

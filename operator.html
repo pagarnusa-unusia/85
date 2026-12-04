@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Operator — UKT PSNU Pagarnusa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            pn: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+    }
+    .nav-active {
+      background-color: #065f46;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
+    }
+    .nav-inactive {
+      color: #cbd5e1;
+    }
+    .nav-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased">
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastBox" class="hidden fixed top-4 right-4 z-[70] max-w-sm px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5"></div>
+
+  <!-- LAYAR LOADING -->
+  <div id="viewLoading" class="min-h-screen flex flex-col items-center justify-center p-6 bg-pn-950 text-white">
+    <img src="logopn.png" alt="Logo PSNU Pagarnusa" class="w-16 h-16 object-contain mb-4 animate-pulse" />
+    <p class="text-sm font-bold tracking-wide">Memuat Dashboard Operator...</p>
+  </div>
+
+  <!-- SHELL UTAMA OPERATOR -->
+  <div id="viewApp" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-pn-950 text-white border-r border-white/10 z-30">
+      <div class="p-5 border-b border-white/10 flex items-center gap-3">
+        <img src="logopn.png" alt="Logo" class="w-10 h-10 object-contain shrink-0 bg-white/10 rounded-xl p-1" />
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Operator Pusat</p>
+          <h1 class="text-sm font-extrabold truncate">UKT <span class="ukt-angkatan">VI</span> PAGARNUSA</h1>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto" id="desktopNav"></nav>
+
+      <div class="p-4 border-t border-white/10 space-y-2.5">
+        <div class="px-3 py-2 rounded-xl bg-white/5 text-[11px]">
+          <p class="text-emerald-300 font-bold" id="sidebarModeLabel">Mode Simulasi Lokal</p>
+          <p class="text-slate-400 mt-0.5 truncate" id="sidebarOperatorName">Operator Pusat</p>
+        </div>
+        <button type="button" onclick="logout()"
+          class="w-full py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-extrabold transition">
+          Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-20 bg-white border-b border-slate-200 shadow-2xs">
+        <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="logopn.png" alt="Logo" class="lg:hidden w-8 h-8 object-contain shrink-0" />
+            <div class="min-w-0">
+              <h2 id="pageTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Monitoring &amp; Kontrol Ujian</h2>
+              <p class="text-[11px] text-slate-500 font-medium truncate">
+                UKT <span class="ukt-angkatan font-bold text-pn-800">VI</span> PSNU Pagarnusa • <span id="lastSyncText">Sync -</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Toggle Auto Refresh -->
+            <button type="button" id="btnAutoRefresh" onclick="toggleAutoRefresh()"
+              class="px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-emerald-50 border-emerald-200 text-emerald-800">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="hidden sm:inline">Live Auto</span>
+            </button>
+
+            <button type="button" onclick="loadOperatorData(true)"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+              <svg id="iconRefresh" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+              <span class="hidden sm:inline">Refresh</span>
+            </button>
+
+            <button type="button" onclick="logout()"
+              class="lg:hidden px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- NAVIGASI MOBILE (HORIZONTAL TAB) -->
+        <div class="lg:hidden border-t border-slate-100 bg-pn-950 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="mobileNav"></div>
+      </header>
+
+      <!-- MAIN CONTAINER -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-5"></main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL TAMBAH / EDIT PESERTA                                           -->
+  <!-- ===================================================================== -->
+  <div id="pesertaModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-pn-900 text-white flex items-center justify-between">
+        <h3 id="pesertaModalTitle" class="text-sm font-extrabold">Tambah Peserta Baru</h3>
+        <button type="button" onclick="closeModal('pesertaModal')" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold">Tutup</button>
+      </div>
+      <form onsubmit="savePesertaForm(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="pEditOriginalUsername" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Username / No. Ujian</label>
+            <input type="text" id="pUsername" required placeholder="UKT009"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:border-pn-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password / PIN</label>
+            <input type="text" id="pPassword" required placeholder="123"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-pn-700" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+          <input type="text" id="pNama" required placeholder="Nama lengkap peserta"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tingkat Ujian</label>
+            <select id="pTingkat" required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-pn-700">
+              <option value="PUTIH">PUTIH</option>
+              <option value="KUNING">KUNING</option>
+              <option value="MERAH">MERAH</option>
+              <option value="BIRU">BIRU</option>
+              <option value="COKELAT">COKELAT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelompok</label>
+            <input type="text" id="pKelompok" required placeholder="Kelompok 01"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ranting / Rayon / Sekolah Asal</label>
+          <input type="text" id="pRanting" placeholder="Contoh: Ranting Kemang"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('pesertaModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold">Simpan Peserta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL TAMBAH / EDIT SOAL CBT                                          -->
+  <!-- ===================================================================== -->
+  <div id="soalModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-pn-900 text-white flex items-center justify-between shrink-0">
+        <h3 id="soalModalTitle" class="text-sm font-extrabold">Tambah Soal CBT</h3>
+        <button type="button" onclick="closeModal('soalModal')" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold">Tutup</button>
+      </div>
+      <form onsubmit="saveSoalForm(event)" class="p-5 space-y-3 overflow-y-auto flex-1">
+        <input type="hidden" id="sId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tingkat Ujian</label>
+            <select id="sTingkat" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-pn-700">
+              <option value="PUTIH">UJIAN PUTIH</option>
+              <option value="KUNING">UJIAN KUNING</option>
+              <option value="MERAH">UJIAN MERAH</option>
+              <option value="BIRU">UJIAN BIRU</option>
+              <option value="COKELAT">UJIAN COKELAT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban</label>
+            <select id="sKunci" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-emerald-50 text-emerald-900 focus:outline-none focus:border-pn-700">
+              <option value="A">Opsi A</option>
+              <option value="B">Opsi B</option>
+              <option value="C">Opsi C</option>
+              <option value="D">Opsi D</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan</label>
+          <textarea id="sPertanyaan" rows="3" required placeholder="Tulis pertanyaan pilihan ganda di sini..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar Soal (Opsional)</label>
+          <input type="url" id="sGambar" placeholder="https://... (kosongkan jika teks saja)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-pn-700" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilihan A</label>
+            <input type="text" id="sA" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilihan B</label>
+            <input type="text" id="sB" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilihan C</label>
+            <input type="text" id="sC" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilihan D</label>
+            <input type="text" id="sD" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('soalModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold">Simpan Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL TAMBAH WAKTU CBT PESERTA                                        -->
+  <!-- ===================================================================== -->
+  <div id="addTimeModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 text-center space-y-4">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-900">Tambah Waktu CBT</h3>
+        <p id="addTimeTargetLabel" class="text-xs text-slate-500 mt-1">-</p>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="submitAddTime(5)" class="py-2.5 rounded-xl bg-pn-50 hover:bg-pn-800 hover:text-white text-pn-900 text-xs font-extrabold border border-pn-100 transition">+5 Mnt</button>
+        <button type="button" onclick="submitAddTime(10)" class="py-2.5 rounded-xl bg-pn-50 hover:bg-pn-800 hover:text-white text-pn-900 text-xs font-extrabold border border-pn-100 transition">+10 Mnt</button>
+        <button type="button" onclick="submitAddTime(15)" class="py-2.5 rounded-xl bg-pn-50 hover:bg-pn-800 hover:text-white text-pn-900 text-xs font-extrabold border border-pn-100 transition">+15 Mnt</button>
+      </div>
+      <button type="button" onclick="closeModal('addTimeModal')" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Batal</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+    // Samakan URL Web App GAS dengan loginukt.html setelah backend dibuat.
+    // =========================================================================
+    const DEFAULT_API_URL = "";
+
+    const SESSION_KEY = "ukt_pagarnusa_session";
+    const CONFIG_KEY = "ukt_pagarnusa_config";
+    const DEMO_DB_KEY = "ukt_pagarnusa_demo_db";
+
+    const TINGKAT_LIST = ["PUTIH", "KUNING", "MERAH", "BIRU", "COKELAT"];
+
+    const BELT_STYLES = {
+      PUTIH: "bg-white text-slate-800 border-slate-300",
+      KUNING: "bg-yellow-100 text-yellow-900 border-yellow-400",
+      MERAH: "bg-red-100 text-red-900 border-red-400",
+      BIRU: "bg-blue-100 text-blue-900 border-blue-400",
+      COKELAT: "bg-amber-900 text-amber-50 border-amber-950"
+    };
+
+    const MENU_ITEMS = [
+      { id: "MONITOR", label: "Monitoring & Kontrol", short: "Monitor" },
+      { id: "REKAP", label: "Rekap Nilai & Ekspor", short: "Rekap" },
+      { id: "PESERTA", label: "Data Peserta", short: "Peserta" },
+      { id: "SOAL", label: "Bank Soal CBT", short: "Soal CBT" },
+      { id: "HAFALAN", label: "Master Hafalan", short: "Hafalan" },
+      { id: "PENGATURAN", label: "Pengaturan Sistem", short: "Setting" }
+    ];
+
+    // Data Default Simulasi (Sinkron dengan seluruh file lainnya)
+    const DEFAULT_CONFIG = {
+      angkatan: "VI",
+      durasiCbt: 30,
+      penaltiPerKeluar: 2,
+      maksPelanggaran: 0,
+      tampilkanNilaiCbt: true,
+      acakSoal: false,
+      kkm: 75,
+      bobot: { cbt: 20, hafalan: 20, sejarah: 15, fisik: 15, senaman: 15, mental: 15 }
+    };
+
+    const DEFAULT_PESERTA = [
+      { username: "UKT001", password: "123", nama: "Ahmad Fauzi", tingkat: "PUTIH", kelompok: "Kelompok 01", ranting: "Ranting Kemang" },
+      { username: "UKT006", password: "123", nama: "Dimas Saputra", tingkat: "PUTIH", kelompok: "Kelompok 01", ranting: "Ranting Kemang" },
+      { username: "UKT002", password: "123", nama: "Siti Rahmawati", tingkat: "KUNING", kelompok: "Kelompok 02", ranting: "Ranting Bojong" },
+      { username: "UKT007", password: "123", nama: "Aulia Zahra", tingkat: "KUNING", kelompok: "Kelompok 02", ranting: "Ranting Bojong" },
+      { username: "UKT003", password: "123", nama: "Bagas Pratama", tingkat: "MERAH", kelompok: "Kelompok 03", ranting: "Ranting Jampang" },
+      { username: "UKT008", password: "123", nama: "Fajar Nugroho", tingkat: "MERAH", kelompok: "Kelompok 03", ranting: "Ranting Jampang" },
+      { username: "UKT004", password: "123", nama: "Nadia Putri", tingkat: "BIRU", kelompok: "Kelompok 04", ranting: "Ranting Kahuripan" },
+      { username: "UKT005", password: "123", nama: "Rizky Maulana", tingkat: "COKELAT", kelompok: "Kelompok 05", ranting: "Ranting Kemang" }
+    ];
+
+    const DEFAULT_BANK_SOAL = {
+      PUTIH: [
+        { id: "P1", pertanyaan: "Tanggal berapakah PSNU Pagarnusa resmi didirikan?", a: "3 Januari 1986", b: "17 Agustus 1985", c: "31 Januari 1926", d: "10 November 1986", kunci: "A" },
+        { id: "P2", pertanyaan: "Siapakah tokoh ulama pendiri PSNU Pagarnusa dari Pondok Pesantren Lirboyo?", a: "KH. Hasyim Asy'ari", b: "KH. Maksum Jauhari (Gus Maksum)", c: "KH. Wahab Chasbullah", d: "KH. Abdurrahman Wahid", kunci: "B" },
+        { id: "P3", pertanyaan: "Apa arti dari semboyan Pagarnusa 'Laa Ghaliba Illa Billah'?", a: "Berani karena benar", b: "Bersatu kita teguh", c: "Tiada yang menang kecuali atas pertolongan Allah", d: "Pagar pelindung bangsa", kunci: "C" },
+        { id: "P4", pertanyaan: "Bentuk dasar lambang PSNU Pagarnusa adalah segi lima yang melambangkan?", a: "Lima waktu sholat, Rukun Islam, dan Pancasila", b: "Lima pendiri silat", c: "Lima benua di dunia", d: "Lima jurus dasar", kunci: "A" },
+        { id: "P5", pertanyaan: "Warna dasar hijau pada lambang PSNU Pagarnusa melambangkan?", a: "Keberanian dan kekuatan", b: "Kesejukan, kesuburan, dan keteduhan Ahlussunnah wal Jama'ah", c: "Kemewahan organisasi", d: "Semangat bertanding", kunci: "B" }
+      ],
+      KUNING: [
+        { id: "K1", pertanyaan: "Di pondok pesantren manakah musyawarah pembentukan Pagarnusa pertama kali digelar?", a: "PP. Tebuireng Jombang", b: "PP. Lirboyo Kediri", c: "PP. Krapyak Yogyakarta", d: "PP. Langitan Tuban", kunci: "B" },
+        { id: "K2", pertanyaan: "Jumlah bintang sembilan pada lambang Pagarnusa melambangkan?", a: "Wali Songo dan kepemimpinan Islam Nusantara", b: "Sembilan provinsi pendiri", c: "Sembilan jurus paket", d: "Sembilan sikap dasar", kunci: "A" },
+        { id: "K3", pertanyaan: "Dalam organisasi Nahdlatul Ulama, PSNU Pagarnusa berstatus sebagai?", a: "Lembaga Sosial", b: "Badan Otonom (Banom) NU", c: "Yayasan Mandiri", d: "Lajnah Khusus", kunci: "B" },
+        { id: "K4", pertanyaan: "Tendangan lurus ke depan dengan sasaran ulu hati menggunakan pangkal jari kaki disebut?", a: "Tendangan Sabit (C)", b: "Tendangan Samping (T)", c: "Tendangan Lurus (A)", d: "Tendangan Belakang (B)", kunci: "C" },
+        { id: "K5", pertanyaan: "Tujuan utama didirikannya Pagarnusa pada tahun 1986 adalah?", a: "Mewadahi berbagai perguruan silat di lingkungan NU agar bersatu menjaga NU dan bangsa", b: "Membentuk klub olahraga komersial", c: "Menggantikan induk organisasi IPSI", d: "Membuat aliran silat tunggal di luar pesantren", kunci: "A" }
+      ],
+      MERAH: [
+        { id: "M1", pertanyaan: "Siapakah nama pencipta lambang PSNU Pagarnusa?", a: "KH. Suharbillah", b: "KH. Maksum Jauhari", c: "KH. Mustofa Bisri", d: "KH. Fuad Hasyim", kunci: "A" },
+        { id: "M2", pertanyaan: "Pita yang bertuliskan 'Laa Ghaliba Illa Billah' pada lambang Pagarnusa terinspirasi dari tulisan di?", a: "Masjid Demak", b: "Istana Al-Hamra Spanyol (Bani Ahmar)", c: "Masjid Nabawi", d: "Keraton Yogyakarta", kunci: "B" },
+        { id: "M3", pertanyaan: "Dalam kategori Tanding IPSI, nilai jatuhan yang sah akibat bantingan atau sapuan bernilai?", a: "1 Poin", b: "2 Poin", c: "3 Poin", d: "4 Poin", kunci: "C" },
+        { id: "M4", pertanyaan: "Sikap kuda-kuda dengan berat badan bertumpu pada kaki depan dan kaki belakang lurus disebut?", a: "Kuda-kuda Tengah", b: "Kuda-kuda Depan", c: "Kuda-kuda Samping", d: "Kuda-kuda Silang", kunci: "B" },
+        { id: "M5", pertanyaan: "Kepengurusan Pagarnusa di tingkat Kecamatan disebut dengan singkatan?", a: "PC (Pimpinan Cabang)", b: "PW (Pimpinan Wilayah)", c: "PAC (Pimpinan Anak Cabang)", d: "PR (Pimpinan Ranting)", kunci: "C" }
+      ],
+      BIRU: [
+        { id: "B1", pertanyaan: "Berapa jumlah rangkaian gerak pada Jurus Tunggal Baku IPSI secara keseluruhan?", a: "50 gerak", b: "75 gerak", c: "100 gerak", d: "120 gerak", kunci: "C" },
+        { id: "B2", pertanyaan: "Senjata wajib yang digunakan secara berurutan dalam Jurus Tunggal Baku IPSI adalah?", a: "Toya lalu Golok", b: "Golok lalu Toya", c: "Keris lalu Pedang", d: "Celurit lalu Toya", kunci: "B" },
+        { id: "B3", pertanyaan: "Dalam prinsip dakwah Aswaja An-Nahdliyah, sikap moderat atau jalan tengah disebut?", a: "Tawazun", b: "Tasamuh", c: "Tawassuth", d: "I'tidal", kunci: "C" },
+        { id: "B4", pertanyaan: "Prinsip menjaga keseimbangan dalam segala aspek kehidupan di dalam Aswaja disebut?", a: "Tawazun", b: "Tasamuh", c: "Amar Ma'ruf", d: "Ukhuwah", kunci: "A" },
+        { id: "B5", pertanyaan: "Berapakah waktu tampil standar untuk kategori Seni Tunggal Baku IPSI?", a: "2 menit", b: "3 menit", c: "4 menit", d: "5 menit", kunci: "B" }
+      ],
+      COKELAT: [
+        { id: "C1", pertanyaan: "Dalam struktur kaderisasi pelatih Pagarnusa, fokus utama pembinaan pada santri usia dini adalah?", a: "Latihan fisik ekstrem tanpa jeda", b: "Pembentukan adab, motorik dasar, dan kecintaan pada organisasi", c: "Pertarungan bebas penuh kontak", d: "Hafalan struktur administratif tingkat pusat", kunci: "B" },
+        { id: "C2", pertanyaan: "Istilah 'Wiraga, Wirama, Wirasa' dalam penilaian seni Pencak Silat secara berurutan berarti?", a: "Tenaga, kecepatan, ketepatan", b: "Kebenaran gerak, ketepatan irama/tempo, dan penghayatan jiwa", c: "Pukulan, tendangan, dan tangkisan", d: "Pemanasan, inti, dan pendinginan", kunci: "B" },
+        { id: "C3", pertanyaan: "Tiga prinsip Ukhuwah yang diajarkan Nahdlatul Ulama adalah Ukhuwah Islamiyah, Wathaniyah, dan?", a: "Basyariyah (Insaniyah)", b: "Siyasiyah", c: "Iqtishadiyah", d: "Ijtimaiyah", kunci: "A" },
+        { id: "C4", pertanyaan: "Langkah pertolongan pertama (RICE) saat peserta latihan keseleo ringan pada pergelangan kaki adalah?", a: "Langsung diurut keras dengan minyak panas", b: "Rest (istirahat), Ice (kompres es), Compression (balut), Elevation (tinggikan)", c: "Dipaksa berlari agar lemas", d: "Direndam air mendidih", kunci: "B" },
+        { id: "C5", pertanyaan: "Forum permusyawaratan tertinggi PSNU Pagarnusa di tingkat nasional adalah?", a: "Konfercab", b: "Konferwil", c: "Kongres", d: "Rapat Kerja", kunci: "C" }
+      ]
+    };
+
+    const DEFAULT_MASTER_HAFALAN = {
+      PUTIH: [
+        { id: "HP1", judul: "Prasetya Pagarnusa" },
+        { id: "HP2", judul: "Salam & Moto Pagarnusa (Laa Ghaliba Illa Billah)" },
+        { id: "HP3", judul: "Syahadat, Rukun Iman & Rukun Islam" },
+        { id: "HP4", judul: "Surat Al-Fatihah, An-Nas, Al-Falaq, Al-Ikhlas" },
+        { id: "HP5", judul: "Sejarah Singkat Lahirnya Pagarnusa (3 Jan 1986)" }
+      ],
+      KUNING: [
+        { id: "HK1", judul: "Prasetya Pagarnusa & Pengamalannya" },
+        { id: "HK2", judul: "Arti Lengkap Lambang PSNU Pagarnusa" },
+        { id: "HK3", judul: "Bacaan Sholat & Doa Qunut Subuh" },
+        { id: "HK4", judul: "Surat Al-Lahab s/d Al-Fil" },
+        { id: "HK5", judul: "Mars Pagarnusa & Mars Ya Lal Wathon" }
+      ],
+      MERAH: [
+        { id: "HM1", judul: "Bacaan Tahlil & Doa Arwah Ringkas" },
+        { id: "HM2", judul: "Prinsip Aswaja (Tawassuth, Tawazun, Tasamuh, I'tidal)" },
+        { id: "HM3", judul: "Surat Al-Humazah s/d At-Takatsur" },
+        { id: "HM4", judul: "Struktur Kepengurusan NU & Pagarnusa (PR - PP)" },
+        { id: "HM5", judul: "Sejarah KH. Maksum Jauhari (Gus Maksum)" }
+      ],
+      BIRU: [
+        { id: "HB1", judul: "Tahlil Lengkap & Memimpin Doa Bersama" },
+        { id: "HB2", judul: "Surat Al-Qari'ah s/d Al-Zalzalah" },
+        { id: "HB3", judul: "Dalil Amaliyah Nahdliyah (Tawasul, Ziarah, Qunut)" },
+        { id: "HB4", judul: "Peraturan Pertandingan IPSI Dasar" },
+        { id: "HB5", judul: "Etika Kader & Kepemimpinan Organisasi" }
+      ],
+      COKELAT: [
+        { id: "HC1", judul: "Memimpin Tahlil, Istighotsah & Doa Penutup" },
+        { id: "HC2", judul: "Wawasan Ke-NU-an, Kebangsaan & Ukhuwah" },
+        { id: "HC3", judul: "Metodologi Melatih & Pembinaan Santri" },
+        { id: "HC4", judul: "Manajemen Keamanan & Pertolongan Pertama Latihan" },
+        { id: "HC5", judul: "Komitmen Pengabdian & Kaderisasi Asisten Pelatih" }
+      ]
+    };
+
+    // State Global
+    let session = null;
+    let apiUrl = "";
+    let activeTab = "MONITOR";
+    let autoRefreshEnabled = true;
+    let autoRefreshTimer = null;
+
+    // Filter & Sub-tab state
+    let searchMonitor = "";
+    let filterRekapTingkat = "SEMUA";
+    let searchRekap = "";
+    let searchPeserta = "";
+    let filterPesertaTingkat = "SEMUA";
+    let selectedSoalTingkat = "PUTIH";
+    let selectedHafalanTingkat = "PUTIH";
+    let addTimeTargetUsername = null;
+
+    let state = {
+      config: structuredCloneSafe(DEFAULT_CONFIG),
+      peserta: [],
+      bankSoal: {},
+      masterHafalan: {},
+      kelompokStatus: {},
+      cbtLive: {},
+      cbtResults: {},
+      cbtControl: {},
+      nilaiHafalan: {},
+      nilaiPos2: {},
+      nilaiPos3: {}
+    };
+
+    // =========================================================================
+    // INISIALISASI & AUTH GUARD
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return redirectToLogin();
+        session = JSON.parse(raw);
+        if (!session || session.role !== "OPERATOR" || !session.user) {
+          return redirectToLogin();
+        }
+      } catch (_) {
+        return redirectToLogin();
+      }
+
+      apiUrl = (DEFAULT_API_URL || session.api_url || "").trim();
+      document.getElementById("sidebarOperatorName").textContent = session.user.nama || session.user.username;
+      document.getElementById("sidebarModeLabel").textContent = apiUrl ? "Terhubung Spreadsheet" : "Mode Simulasi Lokal";
+
+      await loadOperatorData(false);
+      document.getElementById("viewLoading").classList.add("hidden");
+      document.getElementById("viewApp").classList.remove("hidden");
+
+      startAutoRefreshLoop();
+    });
+
+    function redirectToLogin() {
+      window.location.href = "loginukt.html";
+    }
+
+    function logout() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = "loginukt.html";
+    }
+
+    // =========================================================================
+    // MUAT DATA & AUTO-REFRESH
+    // =========================================================================
+    async function loadOperatorData(isManual) {
+      const icon = document.getElementById("iconRefresh");
+      if (icon && isManual) icon.classList.add("animate-spin");
+
+      try {
+        if (apiUrl) {
+          const res = await fetch(`${apiUrl}?action=getOperatorData`);
+          if (!res.ok) throw new Error("Gagal terhubung ke server.");
+          const json = await res.json();
+          if (!json.success) throw new Error(json.message || "Gagal memuat data operator.");
+
+          const d = json.data || {};
+          state.config = mergeConfig(d.config);
+          state.peserta = Array.isArray(d.peserta) ? d.peserta : [];
+          state.bankSoal = d.bankSoal || structuredCloneSafe(DEFAULT_BANK_SOAL);
+          state.masterHafalan = d.masterHafalan || structuredCloneSafe(DEFAULT_MASTER_HAFALAN);
+          state.kelompokStatus = d.kelompokStatus || {};
+          state.cbtLive = d.cbtLive || {};
+          state.cbtResults = d.cbtResults || {};
+          state.cbtControl = d.cbtControl || {};
+          state.nilaiHafalan = d.nilaiHafalan || {};
+          state.nilaiPos2 = d.nilaiPos2 || {};
+          state.nilaiPos3 = d.nilaiPos3 || {};
+        } else {
+          if (isManual) await new Promise((r) => setTimeout(r, 200));
+          const db = ensureDemoDbSeeded();
+          state.config = mergeConfig(db.config);
+          state.peserta = db.peserta || [];
+          state.bankSoal = db.bankSoal || structuredCloneSafe(DEFAULT_BANK_SOAL);
+          state.masterHafalan = db.masterHafalan || structuredCloneSafe(DEFAULT_MASTER_HAFALAN);
+          state.kelompokStatus = db.kelompokStatus || {};
+          state.cbtLive = db.cbtLive || {};
+          state.cbtResults = db.cbtResults || {};
+          state.cbtControl = db.cbtControl || {};
+          state.nilaiHafalan = db.nilaiHafalan || {};
+          state.nilaiPos2 = db.nilaiPos2 || {};
+          state.nilaiPos3 = db.nilaiPos3 || {};
+        }
+
+        // Sinkronkan angkatan ke CONFIG_KEY agar loginukt.html langsung berubah
+        localStorage.setItem(CONFIG_KEY, JSON.stringify({ angkatan: state.config.angkatan }));
+        document.querySelectorAll(".ukt-angkatan").forEach((el) => {
+          el.textContent = state.config.angkatan || "VI";
+        });
+        document.getElementById("lastSyncText").textContent =
+          "Sync " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+        renderNavigation();
+        renderActiveTab();
+        if (isManual) showToast("success", "Data terbaru berhasil disinkronkan.");
+      } catch (err) {
+        if (isManual) showToast("error", err.message || "Gagal memuat data.");
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+      }
+    }
+
+    function startAutoRefreshLoop() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if (!autoRefreshEnabled) return;
+        // Hanya refresh otomatis pada tab monitoring & rekap agar tidak mengganggu form input
+        if (activeTab === "MONITOR" || activeTab === "REKAP") {
+          loadOperatorData(false);
+        }
+      }, apiUrl ? 15000 : 5000);
+    }
+
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      const btn = document.getElementById("btnAutoRefresh");
+      const dot = document.getElementById("liveDot");
+      if (autoRefreshEnabled) {
+        btn.className = "px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-emerald-50 border-emerald-200 text-emerald-800";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        showToast("success", "Pemantauan otomatis aktif.");
+      } else {
+        btn.className = "px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 border-slate-200 text-slate-500";
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        showToast("info", "Pemantauan otomatis dijeda.");
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI
+    // =========================================================================
+    function renderNavigation() {
+      document.getElementById("desktopNav").innerHTML = MENU_ITEMS.map((m) => `
+        <button type="button" onclick="switchTab('${m.id}')"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-between ${
+            activeTab === m.id ? "nav-active" : "nav-inactive"
+          }">
+          <span>${m.label}</span>
+          ${m.id === "MONITOR" ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>` : ""}
+        </button>
+      `).join("");
+
+      document.getElementById("mobileNav").innerHTML = MENU_ITEMS.map((m) => `
+        <button type="button" onclick="switchTab('${m.id}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
+            activeTab === m.id ? "bg-pn-700 text-white" : "text-emerald-100/75 hover:bg-white/10"
+          }">
+          ${m.short}
+        </button>
+      `).join("");
+
+      const current = MENU_ITEMS.find((m) => m.id === activeTab);
+      document.getElementById("pageTitle").textContent = current ? current.label : "Dashboard Operator";
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      renderNavigation();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderActiveTab() {
+      if (activeTab === "MONITOR") renderMonitorTab();
+      else if (activeTab === "REKAP") renderRekapTab();
+      else if (activeTab === "PESERTA") renderPesertaTab();
+      else if (activeTab === "SOAL") renderSoalTab();
+      else if (activeTab === "HAFALAN") renderHafalanTab();
+      else if (activeTab === "PENGATURAN") renderPengaturanTab();
+    }
+
+    // =========================================================================
+    // TAB 1: MONITORING REAL-TIME & KONTROL PESERTA CBT + POS KELOMPOK
+    // =========================================================================
+    function renderMonitorTab() {
+      const total = state.peserta.length;
+      const doneCbt = state.peserta.filter((p) => Boolean(state.cbtResults[p.username])).length;
+      const doneHaf = state.peserta.filter((p) => Boolean(state.nilaiHafalan[p.username])).length;
+      const donePos2 = state.peserta.filter((p) => Boolean(state.nilaiPos2[p.username])).length;
+      const donePos3 = state.peserta.filter((p) => Boolean(state.nilaiPos3[p.username])).length;
+
+      const grouped = groupParticipants(state.peserta);
+      const groupNames = Object.keys(grouped).sort();
+
+      const filteredPeserta = state.peserta.filter((p) => {
+        if (!searchMonitor) return true;
+        const q = searchMonitor.toLowerCase();
+        return (p.nama || "").toLowerCase().includes(q)
+          || (p.username || "").toLowerCase().includes(q)
+          || (p.kelompok || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("mainContent").innerHTML = `
+        <!-- KPI Ringkas -->
+        <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          ${kpiCard("Total Peserta", total, "Terdaftar", "slate")}
+          ${kpiCard("Selesai CBT", `${doneCbt}/${total}`, `${pct(doneCbt, total)}%`, "emerald")}
+          ${kpiCard("Selesai Hafalan", `${doneHaf}/${total}`, `${pct(doneHaf, total)}%`, "emerald")}
+          ${kpiCard("Selesai Pos 2", `${donePos2}/${total}`, "Sejarah & Fisik", "amber")}
+          ${kpiCard("Tuntas Pos 3", `${donePos3}/${total}`, "Senaman & Mental", "pn")}
+        </section>
+
+        <!-- Alur Pos Kelompok (Pos 1 -> Pos 2 -> Pos 3) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Pergerakan Kelompok (Pos 1 &rarr; Pos 2 &rarr; Pos 3)</h3>
+              <p class="text-[11px] text-slate-500">Pantau posisi kelompok di lapangan secara berantai.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${groupNames.length} Kelompok</span>
+          </div>
+
+          <div class="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            ${groupNames.map((grp) => {
+              const members = grouped[grp];
+              const info = state.kelompokStatus[grp] || {};
+              const st = info.status || "MENUNGGU";
+              const p1 = st !== "MENUNGGU";
+              const p2 = st === "SELESAI_POS2" || st === "SELESAI_POS3";
+              const p3 = st === "SELESAI_POS3";
+
+              return `
+                <div class="p-3.5 rounded-2xl border ${p3 ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-slate-50/60"} space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <h4 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(grp)}</h4>
+                      <p class="text-[11px] text-slate-500">${members.length} peserta</p>
+                    </div>
+                    ${p1 ? `<button type="button" onclick="resetGroupPos('${escapeAttr(grp)}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-[10px] font-bold text-slate-500 transition">Reset Pos</button>` : ""}
+                  </div>
+
+                  <!-- 3 Stepper Pos -->
+                  <div class="grid grid-cols-3 gap-1.5 text-center text-[10px] font-extrabold">
+                    <div class="py-1.5 px-1 rounded-lg ${p1 ? "bg-pn-700 text-white" : "bg-slate-200 text-slate-500"}">
+                      Pos 1 ${info.waktuBerangkat ? `(${info.waktuBerangkat})` : ""}
+                    </div>
+                    <div class="py-1.5 px-1 rounded-lg ${p2 ? "bg-pn-700 text-white" : (p1 ? "bg-amber-200 text-amber-900" : "bg-slate-200 text-slate-500")}">
+                      Pos 2 ${info.waktuPos2 ? `(${info.waktuPos2})` : ""}
+                    </div>
+                    <div class="py-1.5 px-1 rounded-lg ${p3 ? "bg-pn-700 text-white" : (p2 ? "bg-amber-200 text-amber-900" : "bg-slate-200 text-slate-500")}">
+                      Pos 3 ${info.waktuPos3 ? `(${info.waktuPos3})` : ""}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <!-- Kontrol Peserta CBT Live -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Monitoring &amp; Kontrol Peserta CBT</h3>
+              <p class="text-[11px] text-slate-500">Pantau status pengerjaan, deteksi pelanggaran keluar layar, tambah waktu, blokir, atau reset CBT peserta.</p>
+            </div>
+            <input type="text" value="${escapeHtml(searchMonitor)}" oninput="onMonitorSearch(this.value)"
+              placeholder="Cari nama / username..."
+              class="w-full sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                  <th class="py-3 px-4">Peserta</th>
+                  <th class="py-3 px-3">Status CBT</th>
+                  <th class="py-3 px-3 text-center">Pelanggaran</th>
+                  <th class="py-3 px-3 text-center">Nilai CBT</th>
+                  <th class="py-3 px-4 text-right">Kontrol Peserta</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filteredPeserta.map((p) => {
+                  const res = state.cbtResults[p.username];
+                  const live = state.cbtLive[p.username];
+                  const ctrl = state.cbtControl[p.username] || {};
+                  const isBlocked = ctrl.status === "BLOKIR";
+                  const tingkat = (p.tingkat || "PUTIH").toUpperCase();
+
+                  let statusBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">BELUM MULAI</span>`;
+                  if (isBlocked) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-[10px]">DIKUNCI</span>`;
+                  } else if (res) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">SELESAI (${res.waktuSelesai || "-"})</span>`;
+                  } else if (live) {
+                    const tone = live.status === "PELANGGARAN" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900";
+                    statusBadge = `<span class="px-2 py-0.5 rounded-full ${tone} font-extrabold text-[10px]">${live.status} (${live.terjawab || 0}/${live.totalSoal || 0})</span>`;
+                  }
+
+                  const pelanggaran = res ? (res.pelanggaran || 0) : (live ? (live.pelanggaran || 0) : 0);
+                  const potongan = res ? (res.potonganNilai || 0) : (live ? (live.potonganNilai || 0) : 0);
+
+                  return `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${BELT_STYLES[tingkat] || BELT_STYLES.PUTIH}">${tingkat}</span>
+                          <span class="font-mono text-[11px] text-slate-400">${escapeHtml(p.username)}</span>
+                        </div>
+                        <p class="font-extrabold text-slate-900 mt-0.5">${escapeHtml(p.nama)}</p>
+                        <p class="text-[11px] text-slate-400">${escapeHtml(p.kelompok || "-")}</p>
+                      </td>
+                      <td class="py-3 px-3">${statusBadge}</td>
+                      <td class="py-3 px-3 text-center">
+                        ${pelanggaran > 0
+                          ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-extrabold">${pelanggaran}x (-${potongan})</span>`
+                          : `<span class="text-slate-400 font-semibold">0x</span>`
+                        }
+                      </td>
+                      <td class="py-3 px-3 text-center">
+                        ${res
+                          ? `<span class="text-sm font-extrabold text-pn-800">${res.skor}</span>`
+                          : `<span class="text-slate-400">-</span>`
+                        }
+                      </td>
+                      <td class="py-3 px-4 text-right">
+                        <div class="inline-flex flex-wrap justify-end gap-1">
+                          ${!res ? `
+                            <button type="button" onclick="openAddTimeModal('${escapeAttr(p.username)}', '${escapeAttr(p.nama)}')"
+                              class="px-2.5 py-1.5 rounded-lg bg-pn-50 hover:bg-pn-800 hover:text-white text-pn-900 text-[11px] font-bold transition">
+                              +Waktu
+                            </button>
+                            <button type="button" onclick="controlPeserta('${escapeAttr(p.username)}', 'FORCE_FINISH')"
+                              class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-500 hover:text-white text-amber-900 text-[11px] font-bold transition">
+                              Paksa Selesai
+                            </button>
+                          ` : `
+                            <button type="button" onclick="controlPeserta('${escapeAttr(p.username)}', 'RESET_CBT')"
+                              class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-800 hover:text-white text-slate-700 text-[11px] font-bold transition">
+                              Reset CBT
+                            </button>
+                          `}
+                          <button type="button" onclick="controlPeserta('${escapeAttr(p.username)}', 'TOGGLE_BLOKIR')"
+                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${
+                              isBlocked
+                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                : "bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700"
+                            }">
+                            ${isBlocked ? "Buka Kunci" : "Blokir"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: REKAPITULASI NILAI AKHIR & EKSPOR CSV
+    // =========================================================================
+    function renderRekapTab() {
+      const rows = computeAllRecapRows();
+      const filtered = rows.filter((r) => {
+        if (filterRekapTingkat !== "SEMUA" && r.tingkat !== filterRekapTingkat) return false;
+        if (searchRekap) {
+          const q = searchRekap.toLowerCase();
+          return r.nama.toLowerCase().includes(q)
+            || r.username.toLowerCase().includes(q)
+            || r.kelompok.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const lulusCount = rows.filter((r) => r.status === "LULUS").length;
+      const tidakLulusCount = rows.filter((r) => r.status === "TIDAK LULUS").length;
+      const prosesCount = rows.filter((r) => r.status === "PROSES").length;
+      const b = state.config.bobot;
+
+      document.getElementById("mainContent").innerHTML = `
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${kpiCard("Total Peserta", rows.length, `KKM: ${state.config.kkm}`, "slate")}
+          ${kpiCard("Lulus Murni", lulusCount, "Semua tahap tuntas", "emerald")}
+          ${kpiCard("Belum Tuntas", prosesCount, "Menunggu nilai pos", "amber")}
+          ${kpiCard("Di Bawah KKM", tidakLulusCount, "Perlu evaluasi", "rose")}
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Tabel Rekapitulasi Nilai UKT <span class="ukt-angkatan">${escapeHtml(state.config.angkatan)}</span></h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Bobot aktif: CBT ${b.cbt}% • Hafalan ${b.hafalan}% • Sejarah ${b.sejarah}% • Fisik ${b.fisik}% • Senaman ${b.senaman}% • Mental ${b.mental}%
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${escapeHtml(searchRekap)}" oninput="onRekapSearch(this.value)"
+                placeholder="Cari peserta..."
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+              <select onchange="filterRekapTingkat=this.value; renderRekapTab();"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="SEMUA" ${filterRekapTingkat === "SEMUA" ? "selected" : ""}>Semua Tingkat</option>
+                ${TINGKAT_LIST.map((t) => `<option value="${t}" ${filterRekapTingkat === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+              <button type="button" onclick="exportRekapCsv()"
+                class="px-4 py-2 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold shadow-xs transition">
+                Unduh Rekap CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase">
+                  <th class="py-3 px-4">Peserta</th>
+                  <th class="py-3 px-2.5 text-center">Progres</th>
+                  <th class="py-3 px-2.5 text-center">CBT</th>
+                  <th class="py-3 px-2.5 text-center">Hafalan</th>
+                  <th class="py-3 px-2.5 text-center">Sejarah</th>
+                  <th class="py-3 px-2.5 text-center">Fisik</th>
+                  <th class="py-3 px-2.5 text-center">Senaman</th>
+                  <th class="py-3 px-2.5 text-center">Mental</th>
+                  <th class="py-3 px-3 text-center">Nilai Akhir</th>
+                  <th class="py-3 px-4 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.map((r) => {
+                  const statusStyle = r.status === "LULUS"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : r.status === "TIDAK LULUS"
+                      ? "bg-rose-100 text-rose-800"
+                      : "bg-amber-100 text-amber-800";
+
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${BELT_STYLES[r.tingkat] || BELT_STYLES.PUTIH}">${r.tingkat}</span>
+                          <span class="font-mono text-[10px] text-slate-400">${escapeHtml(r.username)}</span>
+                        </div>
+                        <p class="font-extrabold text-slate-900 mt-0.5">${escapeHtml(r.nama)}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(r.kelompok)}</p>
+                      </td>
+                      <td class="py-3 px-2.5 text-center">
+                        <div class="inline-flex items-center gap-1">
+                          ${progressDot("C", r.cbt !== null)}
+                          ${progressDot("H", r.hafalan !== null)}
+                          ${progressDot("1", r.pos1Done)}
+                          ${progressDot("2", r.sejarah !== null)}
+                          ${progressDot("3", r.senaman !== null)}
+                        </div>
+                      </td>
+                      <td class="py-3 px-2.5 text-center font-bold">${fmtScore(r.cbt)}</td>
+                      <td class="py-3 px-2.5 text-center font-bold">${fmtScore(r.hafalan)}</td>
+                      <td class="py-3 px-2.5 text-center font-bold">${fmtScore(r.sejarah)}</td>
+                      <td class="py-3 px-2.5 text-center font-bold">${fmtScore(r.fisik)}</td>
+                      <td class="py-3 px-2.5 text-center font-bold">${fmtScore(r.senaman)}</td>
+                      <td class="py-3 px-2.5 text-center font-bold">${fmtScore(r.mental)}</td>
+                      <td class="py-3 px-3 text-center">
+                        <span class="text-sm font-extrabold text-pn-900">${r.nilaiAkhir}</span>
+                      </td>
+                      <td class="py-3 px-4 text-center">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${statusStyle}">${r.status}</span>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: KELOLA DATA PESERTA & KELOMPOK
+    // =========================================================================
+    function renderPesertaTab() {
+      const filtered = state.peserta.filter((p) => {
+        if (filterPesertaTingkat !== "SEMUA" && (p.tingkat || "").toUpperCase() !== filterPesertaTingkat) return false;
+        if (searchPeserta) {
+          const q = searchPeserta.toLowerCase();
+          return (p.nama || "").toLowerCase().includes(q)
+            || (p.username || "").toLowerCase().includes(q)
+            || (p.kelompok || "").toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      document.getElementById("mainContent").innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Daftar Peserta UKT (${state.peserta.length})</h3>
+              <p class="text-[11px] text-slate-500">Tambah, ubah, atau atur pembagian kelompok dan tingkat sabuk peserta.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${escapeHtml(searchPeserta)}" oninput="onPesertaSearch(this.value)"
+                placeholder="Cari peserta..."
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+              <select onchange="filterPesertaTingkat=this.value; renderPesertaTab();"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="SEMUA" ${filterPesertaTingkat === "SEMUA" ? "selected" : ""}>Semua Sabuk</option>
+                ${TINGKAT_LIST.map((t) => `<option value="${t}" ${filterPesertaTingkat === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+              <button type="button" onclick="openPesertaModal(null)"
+                class="px-4 py-2 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold transition">
+                + Tambah Peserta
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                  <th class="py-3 px-4">Username</th>
+                  <th class="py-3 px-3">Password</th>
+                  <th class="py-3 px-3">Nama Lengkap</th>
+                  <th class="py-3 px-3">Tingkat</th>
+                  <th class="py-3 px-3">Kelompok</th>
+                  <th class="py-3 px-3">Ranting / Asal</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.map((p) => {
+                  const t = (p.tingkat || "PUTIH").toUpperCase();
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-4 font-mono font-bold text-slate-900">${escapeHtml(p.username)}</td>
+                      <td class="py-3 px-3 font-mono text-slate-500">${escapeHtml(p.password || "123")}</td>
+                      <td class="py-3 px-3 font-extrabold text-slate-900">${escapeHtml(p.nama)}</td>
+                      <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${BELT_STYLES[t] || BELT_STYLES.PUTIH}">${t}</span>
+                      </td>
+                      <td class="py-3 px-3 font-semibold text-slate-700">${escapeHtml(p.kelompok || "-")}</td>
+                      <td class="py-3 px-3 text-slate-500">${escapeHtml(p.ranting || "-")}</td>
+                      <td class="py-3 px-4 text-right space-x-1">
+                        <button type="button" onclick="openPesertaModal('${escapeAttr(p.username)}')"
+                          class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-pn-800 hover:text-white text-slate-700 text-[11px] font-bold transition">Edit</button>
+                        <button type="button" onclick="deletePeserta('${escapeAttr(p.username)}')"
+                          class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-[11px] font-bold transition">Hapus</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: KELOLA BANK SOAL CBT PER TINGKATAN
+    // =========================================================================
+    function renderSoalTab() {
+      const soalList = state.bankSoal[selectedSoalTingkat] || [];
+
+      document.getElementById("mainContent").innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Bank Soal CBT per Tingkatan</h3>
+              <p class="text-[11px] text-slate-500">Soal yang ditambahkan otomatis tampil di HP peserta sesuai tingkat sabuknya.</p>
+            </div>
+            <button type="button" onclick="openSoalModal(null)"
+              class="px-4 py-2.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold transition shrink-0">
+              + Tambah Soal ${selectedSoalTingkat}
+            </button>
+          </div>
+
+          <!-- Tab Tingkatan -->
+          <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${TINGKAT_LIST.map((t) => {
+              const count = (state.bankSoal[t] || []).length;
+              const isAct = t === selectedSoalTingkat;
+              return `
+                <button type="button" onclick="selectedSoalTingkat='${t}'; renderSoalTab();"
+                  class="px-3.5 py-2 rounded-xl text-xs font-extrabold border shrink-0 transition ${
+                    isAct ? "bg-pn-800 text-white border-pn-800 shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:border-pn-600"
+                  }">
+                  Ujian ${t} (${count})
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Daftar Soal -->
+          <div class="p-5 space-y-3">
+            ${soalList.length === 0
+              ? `<p class="text-center text-xs text-slate-500 py-8">Belum ada soal untuk tingkat ${selectedSoalTingkat}. Klik tombol Tambah Soal di atas.</p>`
+              : soalList.map((q, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <span class="inline-block px-2 py-0.5 rounded bg-pn-100 text-pn-900 text-[10px] font-extrabold mb-1">
+                        No. ${idx + 1} • ID: ${escapeHtml(q.id)}
+                      </span>
+                      <p class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(q.pertanyaan)}</p>
+                      ${q.gambar ? `<p class="text-[11px] text-pn-700 font-semibold mt-1 truncate">Gambar: ${escapeHtml(q.gambar)}</p>` : ""}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="openSoalModal('${escapeAttr(q.id)}')"
+                        class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-pn-800 hover:text-white text-xs font-bold transition">Edit</button>
+                      <button type="button" onclick="deleteSoal('${escapeAttr(q.id)}')"
+                        class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold transition">Hapus</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                    ${["A", "B", "C", "D"].map((opt) => {
+                      const val = q[opt.toLowerCase()] || "";
+                      const isKey = (q.kunci || "").toUpperCase() === opt;
+                      return `
+                        <div class="px-3 py-2 rounded-xl border ${isKey ? "bg-emerald-50 border-emerald-300 text-emerald-950 font-bold" : "bg-white border-slate-200 text-slate-700"}">
+                          <span class="font-extrabold mr-1.5">${opt}.</span>${escapeHtml(val)}
+                          ${isKey ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white">KUNCI</span>` : ""}
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `).join("")
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: KELOLA MASTER SETORAN HAFALAN PER TINGKATAN
+    // =========================================================================
+    function renderHafalanTab() {
+      const items = state.masterHafalan[selectedHafalanTingkat] || [];
+
+      document.getElementById("mainContent").innerHTML = `
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="text-sm font-extrabold text-slate-900">Master Checklist Setoran Hafalan</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Daftar ini akan muncul sebagai kotak centang di HP Penguji Hafalan sesuai tingkatan sabuk peserta.</p>
+          </div>
+
+          <!-- Tab Tingkatan -->
+          <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${TINGKAT_LIST.map((t) => {
+              const count = (state.masterHafalan[t] || []).length;
+              const isAct = t === selectedHafalanTingkat;
+              return `
+                <button type="button" onclick="selectedHafalanTingkat='${t}'; renderHafalanTab();"
+                  class="px-3.5 py-2 rounded-xl text-xs font-extrabold border shrink-0 transition ${
+                    isAct ? "bg-pn-800 text-white border-pn-800 shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:border-pn-600"
+                  }">
+                  Ujian ${t} (${count})
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Form Tambah Item Cepat -->
+            <form onsubmit="addHafalanItem(event)" class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="newHafalanJudul" required
+                placeholder="Tambah materi hafalan baru untuk tingkat ${selectedHafalanTingkat}..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-pn-700" />
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold shrink-0 transition">
+                + Tambah Setoran
+              </button>
+            </form>
+
+            <!-- Daftar Item -->
+            <div class="space-y-2">
+              ${items.length === 0
+                ? `<p class="text-center text-xs text-slate-500 py-6">Belum ada daftar setoran hafalan untuk tingkat ${selectedHafalanTingkat}.</p>`
+                : items.map((item, idx) => `
+                  <div class="px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-7 h-7 rounded-lg bg-pn-100 text-pn-900 font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(item.judul)}</p>
+                        <p class="text-[10px] font-mono text-slate-400">ID: ${escapeHtml(item.id)}</p>
+                      </div>
+                    </div>
+                    <button type="button" onclick="deleteHafalanItem('${escapeAttr(item.id)}')"
+                      class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold shrink-0 transition">
+                      Hapus
+                    </button>
+                  </div>
+                `).join("")
+              }
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 6: PENGATURAN PORTAL, WAKTU CBT, PENALTI & BOBOT NILAI
+    // =========================================================================
+    function renderPengaturanTab() {
+      const cfg = state.config;
+      const b = cfg.bobot;
+      const totalBobot = Number(b.cbt) + Number(b.hafalan) + Number(b.sejarah) + Number(b.fisik) + Number(b.senaman) + Number(b.mental);
+
+      document.getElementById("mainContent").innerHTML = `
+        <form onsubmit="saveAllSettings(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- Kartu 1: Identitas Portal & Aturan CBT -->
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">Identitas Portal &amp; Pengaturan CBT</h3>
+              <p class="text-[11px] text-slate-500">Perubahan langsung diterapkan ke halaman loginukt.html dan peserta-cbt.html.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Angkatan UKT (Judul di loginukt.html)</label>
+              <input type="text" id="cfgAngkatan" value="${escapeHtml(cfg.angkatan)}" required
+                placeholder="Contoh: VI, VII, VIII"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold uppercase focus:outline-none focus:border-pn-700" />
+              <p class="text-[10px] text-slate-400 mt-1">Akan tampil sebagai: PORTAL UJIAN KENAIKAN TINGKAT <strong>${escapeHtml(cfg.angkatan)}</strong></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Durasi CBT (Menit)</label>
+                <input type="number" min="5" max="180" id="cfgDurasi" value="${cfg.durasiCbt}" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-pn-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Penalti 1x Keluar (Poin)</label>
+                <input type="number" min="0" max="50" step="0.5" id="cfgPenalti" value="${cfg.penaltiPerKeluar}" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-rose-700 focus:outline-none focus:border-pn-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Batas Maks. Pelanggaran Auto-Selesai (0 = Nonaktif)</label>
+              <input type="number" min="0" max="20" id="cfgMaksPelanggaran" value="${cfg.maksPelanggaran}" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-pn-700" />
+              <p class="text-[10px] text-slate-400 mt-1">Isi 0 jika hanya mengurangi nilai tanpa menghentikan ujian secara paksa.</p>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <span class="text-xs font-bold text-slate-800">Tampilkan Nilai CBT ke Peserta Setelah Selesai</span>
+                <input type="checkbox" id="cfgTampilkanNilai" ${cfg.tampilkanNilaiCbt ? "checked" : ""} class="w-4 h-4 accent-pn-800" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <span class="text-xs font-bold text-slate-800">Acak Urutan Soal untuk Setiap Peserta</span>
+                <input type="checkbox" id="cfgAcakSoal" ${cfg.acakSoal ? "checked" : ""} class="w-4 h-4 accent-pn-800" />
+              </label>
+            </div>
+          </section>
+
+          <!-- Kartu 2: KKM & Pembobotan Nilai Akhir -->
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+            <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">KKM &amp; Bobot Penilaian Akhir</h3>
+                <p class="text-[11px] text-slate-500">Pastikan total seluruh bobot bernilai 100%.</p>
+              </div>
+              <span id="totalBobotBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold ${totalBobot === 100 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}">
+                Total: ${totalBobot}%
+              </span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nilai Batas Kelulusan (KKM)</label>
+              <input type="number" min="0" max="100" id="cfgKkm" value="${cfg.kkm}" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-pn-900 focus:outline-none focus:border-pn-700" />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${[
+                ["bCbt", "Bobot CBT (%)", b.cbt],
+                ["bHafalan", "Bobot Hafalan (%)", b.hafalan],
+                ["bSejarah", "Pos 2: Sejarah (%)", b.sejarah],
+                ["bFisik", "Pos 2: Fisik (%)", b.fisik],
+                ["bSenaman", "Pos 3: Senaman (%)", b.senaman],
+                ["bMental", "Pos 3: Mental (%)", b.mental]
+              ].map(([id, label, val]) => `
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">${label}</label>
+                  <input type="number" min="0" max="100" id="${id}" value="${val}" oninput="recalcWeightBadge()" required
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-pn-700" />
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              ${!apiUrl ? `
+                <button type="button" onclick="resetDemoDatabase()"
+                  class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold transition">
+                  Reset Data Simulasi
+                </button>
+              ` : `<span></span>`}
+              <button type="submit"
+                class="px-6 py-3 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-xs font-extrabold shadow-md transition">
+                Simpan Semua Pengaturan
+              </button>
+            </div>
+          </section>
+
+        </form>
+      `;
+    }
+
+    // =========================================================================
+    // AKSI KONTROL PESERTA CBT & KELOMPOK
+    // =========================================================================
+    async function controlPeserta(username, subAction, extraPayload = {}) {
+      if (subAction === "FORCE_FINISH" && !confirm(`Paksa selesaikan ujian CBT untuk ${username}?`)) return;
+      if (subAction === "RESET_CBT" && !confirm(`Reset hasil CBT ${username} agar peserta bisa mengulang ujian dari awal?`)) return;
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "controlPeserta", username, subAction, ...extraPayload });
+          if (!res.success) throw new Error(res.message || "Gagal memproses kontrol peserta.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.cbtControl = db.cbtControl || {};
+          const cur = db.cbtControl[username] || { status: "AKTIF" };
+
+          if (subAction === "TOGGLE_BLOKIR") {
+            cur.status = cur.status === "BLOKIR" ? "AKTIF" : "BLOKIR";
+            db.cbtControl[username] = cur;
+          } else if (subAction === "FORCE_FINISH") {
+            db.cbtControl[username] = { ...cur, action: "FORCE_FINISH", token: Date.now() };
+          } else if (subAction === "ADD_TIME") {
+            db.cbtControl[username] = { ...cur, action: "ADD_TIME", addedMinutes: extraPayload.minutes, token: Date.now() };
+          } else if (subAction === "RESET_CBT") {
+            if (db.cbtResults) delete db.cbtResults[username];
+            if (db.cbtLive) delete db.cbtLive[username];
+            delete db.cbtControl[username];
+            localStorage.removeItem(`ukt_cbt_draft_${username}`);
+          }
+          saveDemoDb(db);
+        }
+
+        await loadOperatorData(false);
+        showToast("success", `Aksi kontrol (${subAction}) untuk ${username} berhasil diterapkan.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menerapkan kontrol.");
+      }
+    }
+
+    function openAddTimeModal(username, nama) {
+      addTimeTargetUsername = username;
+      document.getElementById("addTimeTargetLabel").textContent = `${nama} (${username})`;
+      document.getElementById("addTimeModal").classList.remove("hidden");
+    }
+
+    async function submitAddTime(minutes) {
+      if (!addTimeTargetUsername) return;
+      closeModal("addTimeModal");
+      await controlPeserta(addTimeTargetUsername, "ADD_TIME", { minutes });
+    }
+
+    async function resetGroupPos(grpName) {
+      if (!confirm(`Reset status perjalanan Pos 1-3 untuk ${grpName} kembali ke MENUNGGU?`)) return;
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "resetKelompokPos", kelompok: grpName });
+          if (!res.success) throw new Error(res.message || "Gagal mereset status kelompok.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          if (db.kelompokStatus) delete db.kelompokStatus[grpName];
+          saveDemoDb(db);
+        }
+        await loadOperatorData(false);
+        showToast("success", `Status Pos ${grpName} berhasil direset.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal mereset kelompok.");
+      }
+    }
+
+    // =========================================================================
+    // AKSI CRUD PESERTA, SOAL, HAFALAN & PENGATURAN
+    // =========================================================================
+    function openPesertaModal(username) {
+      const existing = username ? state.peserta.find((p) => p.username === username) : null;
+      document.getElementById("pesertaModalTitle").textContent = existing ? "Edit Data Peserta" : "Tambah Peserta Baru";
+      document.getElementById("pEditOriginalUsername").value = existing ? existing.username : "";
+      document.getElementById("pUsername").value = existing ? existing.username : "";
+      document.getElementById("pPassword").value = existing ? (existing.password || "123") : "123";
+      document.getElementById("pNama").value = existing ? existing.nama : "";
+      document.getElementById("pTingkat").value = existing ? (existing.tingkat || "PUTIH").toUpperCase() : "PUTIH";
+      document.getElementById("pKelompok").value = existing ? (existing.kelompok || "") : "Kelompok 01";
+      document.getElementById("pRanting").value = existing ? (existing.ranting || "") : "";
+      document.getElementById("pesertaModal").classList.remove("hidden");
+    }
+
+    async function savePesertaForm(e) {
+      e.preventDefault();
+      const orig = document.getElementById("pEditOriginalUsername").value.trim();
+      const record = {
+        username: document.getElementById("pUsername").value.trim().toUpperCase(),
+        password: document.getElementById("pPassword").value.trim(),
+        nama: document.getElementById("pNama").value.trim(),
+        tingkat: document.getElementById("pTingkat").value.toUpperCase(),
+        kelompok: document.getElementById("pKelompok").value.trim(),
+        ranting: document.getElementById("pRanting").value.trim()
+      };
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "savePeserta", originalUsername: orig, data: record });
+          if (!res.success) throw new Error(res.message || "Gagal menyimpan peserta.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.peserta = db.peserta || [];
+          const idx = db.peserta.findIndex((p) => p.username === (orig || record.username));
+          if (idx >= 0) db.peserta[idx] = record;
+          else db.peserta.push(record);
+          saveDemoDb(db);
+        }
+        closeModal("pesertaModal");
+        await loadOperatorData(false);
+        showToast("success", `Data peserta ${record.nama} tersimpan.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyimpan peserta.");
+      }
+    }
+
+    async function deletePeserta(username) {
+      if (!confirm(`Hapus peserta ${username} dari daftar?`)) return;
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "deletePeserta", username });
+          if (!res.success) throw new Error(res.message || "Gagal menghapus peserta.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.peserta = (db.peserta || []).filter((p) => p.username !== username);
+          saveDemoDb(db);
+        }
+        await loadOperatorData(false);
+        showToast("success", `Peserta ${username} dihapus.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menghapus peserta.");
+      }
+    }
+
+    function openSoalModal(soalId) {
+      const list = state.bankSoal[selectedSoalTingkat] || [];
+      const existing = soalId ? list.find((q) => q.id === soalId) : null;
+
+      document.getElementById("soalModalTitle").textContent = existing ? "Edit Soal CBT" : `Tambah Soal Ujian ${selectedSoalTingkat}`;
+      document.getElementById("sId").value = existing ? existing.id : "";
+      document.getElementById("sTingkat").value = selectedSoalTingkat;
+      document.getElementById("sKunci").value = existing ? (existing.kunci || "A").toUpperCase() : "A";
+      document.getElementById("sPertanyaan").value = existing ? existing.pertanyaan : "";
+      document.getElementById("sGambar").value = existing ? (existing.gambar || "") : "";
+      document.getElementById("sA").value = existing ? existing.a : "";
+      document.getElementById("sB").value = existing ? existing.b : "";
+      document.getElementById("sC").value = existing ? existing.c : "";
+      document.getElementById("sD").value = existing ? existing.d : "";
+      document.getElementById("soalModal").classList.remove("hidden");
+    }
+
+    async function saveSoalForm(e) {
+      e.preventDefault();
+      const tingkat = document.getElementById("sTingkat").value.toUpperCase();
+      const existingId = document.getElementById("sId").value.trim();
+      const record = {
+        id: existingId || `${tingkat.slice(0, 1)}${Date.now().toString().slice(-4)}`,
+        pertanyaan: document.getElementById("sPertanyaan").value.trim(),
+        gambar: document.getElementById("sGambar").value.trim(),
+        a: document.getElementById("sA").value.trim(),
+        b: document.getElementById("sB").value.trim(),
+        c: document.getElementById("sC").value.trim(),
+        d: document.getElementById("sD").value.trim(),
+        kunci: document.getElementById("sKunci").value.toUpperCase()
+      };
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "saveSoal", tingkat, data: record });
+          if (!res.success) throw new Error(res.message || "Gagal menyimpan soal.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.bankSoal = db.bankSoal || {};
+          db.bankSoal[tingkat] = db.bankSoal[tingkat] || [];
+          const idx = db.bankSoal[tingkat].findIndex((q) => q.id === record.id);
+          if (idx >= 0) db.bankSoal[tingkat][idx] = record;
+          else db.bankSoal[tingkat].push(record);
+          saveDemoDb(db);
+        }
+        selectedSoalTingkat = tingkat;
+        closeModal("soalModal");
+        await loadOperatorData(false);
+        showToast("success", `Soal ${record.id} tersimpan di paket ${tingkat}.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyimpan soal.");
+      }
+    }
+
+    async function deleteSoal(soalId) {
+      if (!confirm(`Hapus soal ${soalId} dari paket ${selectedSoalTingkat}?`)) return;
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "deleteSoal", tingkat: selectedSoalTingkat, id: soalId });
+          if (!res.success) throw new Error(res.message || "Gagal menghapus soal.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.bankSoal[selectedSoalTingkat] = (db.bankSoal[selectedSoalTingkat] || []).filter((q) => q.id !== soalId);
+          saveDemoDb(db);
+        }
+        await loadOperatorData(false);
+        showToast("success", `Soal ${soalId} dihapus.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menghapus soal.");
+      }
+    }
+
+    async function addHafalanItem(e) {
+      e.preventDefault();
+      const input = document.getElementById("newHafalanJudul");
+      const judul = input.value.trim();
+      if (!judul) return;
+
+      const record = {
+        id: `H${selectedHafalanTingkat.slice(0, 1)}${Date.now().toString().slice(-4)}`,
+        judul: judul
+      };
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "saveHafalanItem", tingkat: selectedHafalanTingkat, data: record });
+          if (!res.success) throw new Error(res.message || "Gagal menambah materi hafalan.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.masterHafalan = db.masterHafalan || {};
+          db.masterHafalan[selectedHafalanTingkat] = db.masterHafalan[selectedHafalanTingkat] || [];
+          db.masterHafalan[selectedHafalanTingkat].push(record);
+          saveDemoDb(db);
+        }
+        input.value = "";
+        await loadOperatorData(false);
+        showToast("success", `Materi hafalan ditambahkan ke tingkat ${selectedHafalanTingkat}.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menambah hafalan.");
+      }
+    }
+
+    async function deleteHafalanItem(id) {
+      if (!confirm("Hapus item hafalan ini?")) return;
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "deleteHafalanItem", tingkat: selectedHafalanTingkat, id });
+          if (!res.success) throw new Error(res.message || "Gagal menghapus item hafalan.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.masterHafalan[selectedHafalanTingkat] = (db.masterHafalan[selectedHafalanTingkat] || []).filter((x) => x.id !== id);
+          saveDemoDb(db);
+        }
+        await loadOperatorData(false);
+        showToast("success", "Item hafalan dihapus.");
+      } catch (err) {
+        showToast("error", err.message || "Gagal menghapus item.");
+      }
+    }
+
+    function recalcWeightBadge() {
+      const sum = ["bCbt", "bHafalan", "bSejarah", "bFisik", "bSenaman", "bMental"]
+        .reduce((acc, id) => acc + (Number(document.getElementById(id)?.value) || 0), 0);
+      const badge = document.getElementById("totalBobotBadge");
+      if (!badge) return;
+      badge.textContent = `Total: ${sum}%`;
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-extrabold ${
+        sum === 100 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"
+      }`;
+    }
+
+    async function saveAllSettings(e) {
+      e.preventDefault();
+      const bobot = {
+        cbt: Number(document.getElementById("bCbt").value) || 0,
+        hafalan: Number(document.getElementById("bHafalan").value) || 0,
+        sejarah: Number(document.getElementById("bSejarah").value) || 0,
+        fisik: Number(document.getElementById("bFisik").value) || 0,
+        senaman: Number(document.getElementById("bSenaman").value) || 0,
+        mental: Number(document.getElementById("bMental").value) || 0
+      };
+      const totalBobot = bobot.cbt + bobot.hafalan + bobot.sejarah + bobot.fisik + bobot.senaman + bobot.mental;
+      if (totalBobot !== 100) {
+        showToast("error", `Total bobot saat ini ${totalBobot}%. Harus tepat 100%.`);
+        return;
+      }
+
+      const newConfig = {
+        angkatan: document.getElementById("cfgAngkatan").value.trim().toUpperCase() || "VI",
+        durasiCbt: Number(document.getElementById("cfgDurasi").value) || 30,
+        penaltiPerKeluar: Number(document.getElementById("cfgPenalti").value) || 0,
+        maksPelanggaran: Number(document.getElementById("cfgMaksPelanggaran").value) || 0,
+        tampilkanNilaiCbt: document.getElementById("cfgTampilkanNilai").checked,
+        acakSoal: document.getElementById("cfgAcakSoal").checked,
+        kkm: Number(document.getElementById("cfgKkm").value) || 75,
+        bobot
+      };
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "saveConfig", data: newConfig });
+          if (!res.success) throw new Error(res.message || "Gagal menyimpan pengaturan.");
+        } else {
+          const db = ensureDemoDbSeeded();
+          db.config = newConfig;
+          saveDemoDb(db);
+        }
+        localStorage.setItem(CONFIG_KEY, JSON.stringify({ angkatan: newConfig.angkatan }));
+        await loadOperatorData(false);
+        showToast("success", `Pengaturan tersimpan! Portal kini aktif sebagai UKT ${newConfig.angkatan}.`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyimpan pengaturan.");
+      }
+    }
+
+    function resetDemoDatabase() {
+      if (!confirm("Reset seluruh data simulasi lokal (nilai CBT, hafalan, pos, soal custom) kembali ke awal?")) return;
+      localStorage.removeItem(DEMO_DB_KEY);
+      localStorage.removeItem(CONFIG_KEY);
+      state.peserta.forEach((p) => localStorage.removeItem(`ukt_cbt_draft_${p.username}`));
+      loadOperatorData(false);
+      showToast("success", "Seluruh data simulasi berhasil dikembalikan ke awal.");
+    }
+
+    // =========================================================================
+    // KALKULASI REKAP & EKSPOR CSV
+    // =========================================================================
+    function computeAllRecapRows() {
+      const b = state.config.bobot;
+      const kkm = Number(state.config.kkm) || 75;
+
+      return state.peserta.map((p) => {
+        const cbtObj = state.cbtResults[p.username];
+        const hafObj = state.nilaiHafalan[p.username];
+        const pos2Obj = state.nilaiPos2[p.username];
+        const pos3Obj = state.nilaiPos3[p.username];
+        const grpInfo = state.kelompokStatus[p.kelompok || ""] || {};
+
+        const cbt = cbtObj ? Number(cbtObj.skor) : null;
+        const hafalan = hafObj ? Number(hafObj.skor) : null;
+        const sejarah = pos2Obj ? Number(pos2Obj.sejarah) : null;
+        const fisik = pos2Obj ? Number(pos2Obj.fisik) : null;
+        const senaman = pos3Obj ? Number(pos3Obj.senaman) : null;
+        const mental = pos3Obj ? Number(pos3Obj.mental) : null;
+        const pos1Done = Boolean(grpInfo.status && grpInfo.status !== "MENUNGGU");
+
+        const nilaiAkhir = Number((
+          ((cbt || 0) * b.cbt +
+            (hafalan || 0) * b.hafalan +
+            (sejarah || 0) * b.sejarah +
+            (fisik || 0) * b.fisik +
+            (senaman || 0) * b.senaman +
+            (mental || 0) * b.mental) / 100
+        ).toFixed(1));
+
+        const allFilled = cbt !== null && hafalan !== null && sejarah !== null && fisik !== null && senaman !== null && mental !== null;
+        let status = "PROSES";
+        if (allFilled) {
+          status = nilaiAkhir >= kkm ? "LULUS" : "TIDAK LULUS";
+        }
+
+        return {
+          username: p.username,
+          nama: p.nama,
+          tingkat: (p.tingkat || "PUTIH").toUpperCase(),
+          kelompok: p.kelompok || "-",
+          ranting: p.ranting || "-",
+          pos1Done,
+          cbt,
+          pelanggaranCbt: cbtObj ? (cbtObj.pelanggaran || 0) : 0,
+          hafalan,
+          sejarah,
+          fisik,
+          senaman,
+          mental,
+          nilaiAkhir,
+          status
+        };
+      });
+    }
+
+    function exportRekapCsv() {
+      const rows = computeAllRecapRows();
+      const headers = [
+        "Username", "Nama Lengkap", "Tingkat", "Kelompok", "Ranting",
+        "CBT", "Pelanggaran CBT", "Hafalan", "Pos2 Sejarah", "Pos2 Fisik",
+        "Pos3 Senaman", "Pos3 Mental", "Nilai Akhir", "Status Kelulusan"
+      ];
+
+      const csvLines = [headers.join(",")];
+      rows.forEach((r) => {
+        const vals = [
+          r.username, r.nama, r.tingkat, r.kelompok, r.ranting,
+          r.cbt ?? "", r.pelanggaranCbt, r.hafalan ?? "",
+          r.sejarah ?? "", r.fisik ?? "", r.senaman ?? "", r.mental ?? "",
+          r.nilaiAkhir, r.status
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Rekap_UKT_${state.config.angkatan}_Pagarnusa.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("success", "File Rekap CSV berhasil diunduh.");
+    }
+
+    // =========================================================================
+    // HELPER UI & UTILITAS
+    // =========================================================================
+    function kpiCard(label, value, sub, tone) {
+      const map = {
+        slate: "bg-white border-slate-200 text-slate-900",
+        emerald: "bg-emerald-50 border-emerald-200 text-emerald-950",
+        amber: "bg-amber-50 border-amber-200 text-amber-950",
+        rose: "bg-rose-50 border-rose-200 text-rose-950",
+        pn: "bg-pn-900 border-pn-950 text-white"
+      };
+      return `
+        <div class="p-4 rounded-2xl border shadow-2xs ${map[tone] || map.slate}">
+          <p class="text-[10px] font-bold uppercase tracking-wider opacity-70 truncate">${label}</p>
+          <p class="text-2xl font-extrabold mt-1">${value}</p>
+          <p class="text-[11px] opacity-75 font-semibold mt-0.5 truncate">${sub}</p>
+        </div>
+      `;
+    }
+
+    function progressDot(label, done) {
+      return `<span title="${label}" class="w-5 h-5 rounded-md text-[10px] font-extrabold inline-flex items-center justify-center ${
+        done ? "bg-pn-700 text-white" : "bg-slate-200 text-slate-500"
+      }">${label}</span>`;
+    }
+
+    function fmtScore(v) {
+      return v === null || v === undefined ? `<span class="text-slate-300">-</span>` : v;
+    }
+
+    function pct(part, total) {
+      return total > 0 ? Math.round((part / total) * 100) : 0;
+    }
+
+    function onMonitorSearch(val) {
+      searchMonitor = val;
+      renderMonitorTab();
+      refocusSearchInput(val);
+    }
+    function onRekapSearch(val) {
+      searchRekap = val;
+      renderRekapTab();
+      refocusSearchInput(val);
+    }
+    function onPesertaSearch(val) {
+      searchPeserta = val;
+      renderPesertaTab();
+      refocusSearchInput(val);
+    }
+    function refocusSearchInput(val) {
+      const inp = document.querySelector("#mainContent input[type='text']");
+      if (inp) {
+        inp.focus();
+        try { inp.setSelectionRange(val.length, val.length); } catch (_) {}
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function groupParticipants(list) {
+      const map = {};
+      list.forEach((p) => {
+        const key = (p.kelompok && p.kelompok.trim()) ? p.kelompok.trim() : "Tanpa Kelompok";
+        if (!map[key]) map[key] = [];
+        map[key].push(p);
+      });
+      return map;
+    }
+
+    function mergeConfig(incoming) {
+      const base = structuredCloneSafe(DEFAULT_CONFIG);
+      if (!incoming) return base;
+      return {
+        ...base,
+        ...incoming,
+        bobot: { ...base.bobot, ...(incoming.bobot || {}) }
+      };
+    }
+
+    function ensureDemoDbSeeded() {
+      let db = {};
+      try { db = JSON.parse(localStorage.getItem(DEMO_DB_KEY) || "{}"); } catch (_) { db = {}; }
+      let changed = false;
+      if (!db.config) { db.config = structuredCloneSafe(DEFAULT_CONFIG); changed = true; }
+      if (!Array.isArray(db.peserta) || db.peserta.length === 0) { db.peserta = structuredCloneSafe(DEFAULT_PESERTA); changed = true; }
+      if (!db.bankSoal) { db.bankSoal = structuredCloneSafe(DEFAULT_BANK_SOAL); changed = true; }
+      if (!db.masterHafalan) { db.masterHafalan = structuredCloneSafe(DEFAULT_MASTER_HAFALAN); changed = true; }
+      if (changed) saveDemoDb(db);
+      return db;
+    }
+
+    function saveDemoDb(db) {
+      try { localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db)); } catch (_) {}
+    }
+
+    async function postApi(bodyObj) {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(bodyObj)
+      });
+      if (!res.ok) throw new Error("Gagal terhubung ke server.");
+      return await res.json();
+    }
+
+    let toastTimer = null;
+    function showToast(type, message) {
+      const box = document.getElementById("toastBox");
+      box.className = "fixed top-4 right-4 z-[70] max-w-sm px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5";
+      if (type === "error") box.classList.add("bg-rose-600", "text-white");
+      else if (type === "info") box.classList.add("bg-slate-800", "text-white");
+      else box.classList.add("bg-pn-900", "text-white", "border", "border-emerald-400/40");
+      box.textContent = message;
+      box.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>

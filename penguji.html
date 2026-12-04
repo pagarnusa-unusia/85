@@ -1,601 +1,1544 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Penilaian | PAGARNUSA UNUSIA</title>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <script>
-        tailwind.config = {
-            theme: { extend: { colors: { primary: '#1B7548', primaryDark: '#145c38' } } }
-        }
-    </script>
-    <style>
-        body { 
-            font-family: 'Poppins', sans-serif; 
-            background-color: #f8fafc;
-            color: #1e293b;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        nav {
-            background-color: #1B7548 !important;
-        }
-
-        .page { display: none; padding-bottom: 2rem; }
-        .page.active { 
-            display: block; 
-            animation: fadeIn 0.3s ease-in-out; 
-        }
-
-        @keyframes fadeIn { 
-            from { opacity: 0; } 
-            to { opacity: 1; } 
-        }
-
-        .cat-card { 
-            transition: all 0.2s ease-in-out; 
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-        }
-
-        .cat-card:hover { 
-            border-color: #1B7548;
-            background-color: #f8fafc;
-        }
-
-        select, input {
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 4px !important;
-            transition: all 0.2s !important;
-        }
-
-        select:focus, input:focus {
-            border-color: #1B7548 !important;
-            box-shadow: 0 0 0 3px rgba(27, 117, 72, 0.1) !important;
-            background-color: #fff !important;
-        }
-
-        .overflow-x-auto::-webkit-scrollbar { height: 4px; }
-        .overflow-x-auto::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    </style>
-</head>
-<body class="min-h-screen pb-10">
-
-    <div id="popupSukses" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-6">
-        <div class="bg-white rounded border border-slate-200 p-8 flex flex-col items-center shadow-lg max-w-xs w-full">
-            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded flex items-center justify-center text-xl mb-4">
-                <i class="fas fa-check"></i>
-            </div>
-            <h3 class="font-bold text-slate-800 text-base mt-1">Berhasil Disimpan!</h3>
-            <p class="text-slate-500 text-center text-xs mt-1 mb-6">Data telah berhasil tercatat di sistem.</p>
-            
-            <button onclick="tutupPopupDanLanjut()" class="w-full bg-primary text-white font-semibold py-2.5 rounded hover:bg-primaryDark active:scale-[0.98] transition-all text-xs uppercase tracking-wider">
-                Next
-            </button>
-        </div>
-    </div>
-
-    <nav class="text-white p-4 shadow-sm sticky top-0 z-50">
-        <div class="flex items-center justify-between max-w-4xl mx-auto">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="goToDashboard()">
-                <div class="w-9 h-9 flex items-center justify-center overflow-hidden">
-                    <img src="logopn.png" alt="Logo Pagar Nusa" class="w-full h-full object-contain">
-                </div>
-                <div class="flex flex-col leading-tight">
-                    <span class="font-bold text-xs tracking-wider text-white">SISTEM PENILAIAN</span>
-                    <span class="font-medium text-[9px] text-emerald-200 tracking-wider">PAC PSNU PAGARNUSA KEMANG</span>
-                </div>
-            </div>
-            <div id="status-badge" class="text-[10px] bg-emerald-600 px-3 py-1 rounded border border-emerald-500 text-white font-bold tracking-wider">ONLINE</div>
-        </div>
-    </nav>
-
-    <section id="page-dashboard" class="page active p-6">
-        <div class="max-w-4xl mx-auto">
-            <div class="mb-8 flex justify-between items-end border-b border-slate-200 pb-4">
-                <div>
-                    <h1 class="text-xl font-bold text-slate-800 tracking-tight">UKT & DIKLAT</h1>
-                    <p class="text-primary text-xs font-semibold tracking-wide">Rayon PSNU PAGARNUSA UNUSIA</p>
-                </div>
-                <div class="text-right">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Tanggal</span>
-                    <p id="tgl-skrg" class="text-xs font-bold text-slate-600"></p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-4 mb-8">
-                <div class="bg-white p-4 rounded border border-slate-200 text-center">
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Peserta</p>
-                    <p id="stat-total-peserta" class="text-xl font-bold text-primary mt-1">--</p> 
-                </div>
-                <div class="bg-white p-4 rounded border border-slate-200 text-center">
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Tersimpan</p>
-                    <p id="count-lokal" class="text-xl font-bold text-blue-600 mt-1">0</p>
-                </div>
-                <div class="bg-white p-4 rounded border border-slate-200 text-center flex flex-col justify-center items-center">
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2">Sinyal</p>
-                    <div class="flex items-end justify-center gap-1 h-3.5" id="signal-container">
-                        <div id="bar-1" class="w-1 h-[25%] rounded-sm bg-slate-200 transition-all duration-300"></div>
-                        <div id="bar-2" class="w-1 h-[50%] rounded-sm bg-slate-200 transition-all duration-300"></div>
-                        <div id="bar-3" class="w-1 h-[75%] rounded-sm bg-slate-200 transition-all duration-300"></div>
-                        <div id="bar-4" class="w-1 h-[100%] rounded-sm bg-slate-200 transition-all duration-300"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button onclick="showPage('page-pilih-kategori')" class="p-6 bg-white rounded border border-slate-200 shadow-sm flex items-center hover:border-primary active:bg-slate-50 transition-all group">
-                    <div class="w-12 h-12 bg-emerald-50 rounded flex items-center justify-center text-primary transition-all">
-                        <i class="fas fa-edit text-lg"></i>
-                    </div>
-                    <div class="ml-4 text-left">
-                        <h4 class="font-bold text-slate-800 text-sm">Mulai Menilai</h4>
-                        <p class="text-xs text-slate-400 mt-0.5">Pilih kategori ujian peserta</p>
-                    </div>
-                </button>
-                <button onclick="loadRekapInternal()" class="p-6 bg-white rounded border border-slate-200 shadow-sm flex items-center hover:border-blue-500 active:bg-slate-50 transition-all group">
-                    <div class="w-12 h-12 bg-blue-50 rounded flex items-center justify-center text-blue-600 transition-all">
-                        <i class="fas fa-history text-lg"></i>
-                    </div>
-                    <div class="ml-4 text-left">
-                        <h4 class="font-bold text-slate-800 text-sm">Riwayat Nilai</h4>
-                        <p class="text-xs text-slate-400 mt-0.5">Data rekap di HP ini</p>
-                    </div>
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <section id="page-pilih-kategori" class="page p-6">
-        <div class="max-w-4xl mx-auto">
-            <button onclick="showPage('page-dashboard')" class="mb-6 text-xs font-bold text-primary flex items-center hover:underline">
-                <i class="fas fa-arrow-left mr-1.5"></i> KEMBALI KE MENU
-            </button>
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-slate-800">Pilih Kategori Ujian</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Silahkan pilih salah satu materi penilaian berikut</p>
-            </div>
-            
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div onclick="initForm('Fisik')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-bolt text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Fisik</span>
-                </div>
-                <div onclick="initForm('teknik')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-user-ninja text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Teknik</span>
-                </div>
-                <div onclick="initForm('Mental')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-heart text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Mental</span>
-                </div>
-                <div onclick="initForm('Jurus')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-hand-fist text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Jurus</span>
-                </div>
-                <div onclick="initForm('Kebangsaan')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-flag text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Kebangsaan</span>
-                </div>
-                <div onclick="initForm('Nahdlatul Ulama')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-mosque text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Ke-NU-an</span>
-                </div>
-                <div onclick="initForm('Pagarnusa')" class="cat-card p-5 rounded cursor-pointer flex flex-col items-center text-center col-span-2 md:col-span-2">
-                    <div class="w-10 h-10 bg-slate-50 text-slate-600 rounded flex items-center justify-center mb-3"><i class="fas fa-shield-halved text-sm"></i></div>
-                    <span class="font-semibold text-xs text-slate-700">Ke-PN-an</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="page-penilaian" class="page p-6">
-        <div class="max-w-xl mx-auto">
-            <div class="flex justify-between items-center mb-5">
-                <button onclick="showPage('page-pilih-kategori')" class="text-xs font-semibold text-slate-500 flex items-center bg-white px-3 py-2 rounded border border-slate-200 shadow-sm hover:bg-slate-50">
-                    <i class="fas fa-chevron-left mr-1.5"></i> Ganti Kategori
-                </button>
-                <div class="flex items-center gap-1.5">
-                    <span id="badgeKategori" class="bg-primary text-white px-3 py-1 rounded text-xs font-bold uppercase tracking-wider"></span>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded border border-slate-200 shadow-sm">
-                <form id="nilaiForm" class="space-y-5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">1. Pilih Kelompok</label>
-                        <select id="kelompok" required class="w-full rounded p-3 text-xs font-medium outline-none focus:border-primary transition-all bg-white">
-                            <option value="" disabled selected>Memuat Kelompok...</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">2. Nama Peserta</label>
-                        <select id="namaPeserta" required disabled class="w-full rounded p-3 text-xs font-medium outline-none focus:border-primary transition-all bg-white disabled:opacity-50">
-                            <option value="" disabled selected>Pilih Kelompok Dulu</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">3. Skor Akhir</label>
-                        <div class="flex gap-3">
-                            <select id="skor" required class="flex-1 rounded p-3 text-xs font-bold outline-none focus:border-primary transition-all bg-white">
-                                <option value="" disabled selected>Pilih Skor</option>
-                                <option value="70">70 (C)</option>
-                                <option value="80">80 (B)</option>
-                                <option value="90">90 (A)</option>
-                                <option value="99">99 (S+)</option>
-                                <option value="custom">Manual</option>
-                            </select>
-                            <input type="number" id="customSkor" min="0" max="100" placeholder="0-100" class="hidden w-24 rounded p-3 text-xs font-bold outline-none focus:border-primary">
-                        </div>
-                    </div>
-
-                    <button type="submit" id="btnSimpan" class="w-full bg-primary text-white font-semibold py-3.5 rounded hover:bg-primaryDark active:scale-[0.99] transition-all uppercase tracking-wider text-xs">
-                        <i class="fas fa-cloud-arrow-up mr-1.5"></i> Simpan Penilaian
-                    </button>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <section id="page-rekap" class="page p-6">
-        <div class="max-w-4xl mx-auto">
-            <button onclick="goToDashboard()" class="mb-6 text-xs font-bold text-primary flex items-center hover:underline">
-                <i class="fas fa-arrow-left mr-1.5"></i> KEMBALI KE DASHBOARD
-            </button>
-            
-            <div class="bg-white rounded border border-slate-200 shadow-sm overflow-hidden">
-                <div class="flex gap-2 p-4 bg-slate-50 border-b border-slate-200">
-                    <button onclick="hapusSemuaRiwayatLokal()" class="bg-red-50 text-red-600 px-3 py-1.5 rounded text-[11px] font-semibold uppercase hover:bg-red-100 transition-all">
-                        <i class="fas fa-trash-can mr-1"></i> Hapus Semua
-                    </button>
-                    <button onclick="downloadExcel()" class="bg-emerald-700 text-white px-3 py-1.5 rounded text-[11px] font-semibold uppercase hover:bg-emerald-800 transition-all">
-                        <i class="fas fa-file-excel mr-1"></i> Export Excel
-                    </button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-slate-100 text-[10px] uppercase text-slate-500 font-bold border-b border-slate-200">
-                            <tr>
-                                <th class="p-3.5">Nama Peserta</th>
-                                <th class="p-3.5">Materi</th>
-                                <th class="p-3.5">Skor</th>
-                                <th class="p-3.5 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabel-rekap" class="text-xs text-slate-600 divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </section>
-
-<script>
-    // KONFIGURASI
-    // PASTIKAN URL INI ADALAH URL DEPLOYMENT APPSCRIPT ANDA
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzZcZXuH6klJUBAb7wIp9q_x3dQbpI7i6lBSIYYHbdhHutszwaB0DZmwT3jlbrk2FGj2Q/exec";
-    let DB_NILAI = {};
-    let currentKategori = "";
-    let totalPesertaGlobal = 0;
-
-    // ELEMENT SELECTOR
-    const selectKel = document.getElementById('kelompok');
-    const selectNama = document.getElementById('namaPeserta');
-    const selectSkor = document.getElementById('skor');
-    const customSkorInput = document.getElementById('customSkor');
-    const badgeKategori = document.getElementById('badgeKategori');
-
-    // --- SISTEM SINYAL & KONEKSI ---
-    window.addEventListener('online', updateConnectionStatus);
-    window.addEventListener('offline', updateConnectionStatus);
-
-    function updateConnectionStatus() {
-        const badge = document.getElementById('status-badge');
-        if (navigator.onLine) {
-            badge.innerText = "ONLINE";
-            badge.className = "text-[10px] bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30 text-emerald-400 font-bold tracking-widest";
-            updateSignalVisual(4); 
-        } else {
-            badge.innerText = "OFFLINE";
-            badge.className = "text-[10px] bg-red-500/20 px-3 py-1 rounded-full border border-red-500/30 text-red-400 font-bold tracking-widest";
-            updateSignalVisual(1); 
-        }
-    }
-
-    function updateSignalVisual(strength) {
-        const bars = [
-            document.getElementById('bar-1'),
-            document.getElementById('bar-2'),
-            document.getElementById('bar-3'),
-            document.getElementById('bar-4')
-        ];
-
-        bars.forEach((bar, index) => {
-            const heights = ['h-[25%]', 'h-[50%]', 'h-[75%]', 'h-[100%]'];
-            bar.className = `w-1 rounded-full bg-slate-200 transition-all duration-500 ${heights[index]}`;
-        });
-
-        const isOnline = navigator.onLine;
-        const finalStrength = isOnline ? strength : 1;
-
-        let colorClass = "bg-red-500";
-        if (isOnline && finalStrength === 2) colorClass = "bg-orange-500";
-        if (isOnline && finalStrength >= 3) colorClass = "bg-emerald-500";
-
-        for (let i = 0; i < finalStrength; i++) {
-            bars[i].classList.remove('bg-slate-200');
-            bars[i].classList.add(colorClass);
-            if (i === finalStrength - 1) bars[i].classList.add('animate-pulse');
-        }
-    }
-
-    setInterval(() => {
-        if (navigator.onLine) {
-            const randomStrength = Math.floor(Math.random() * 2) + 3; 
-            updateSignalVisual(randomStrength);
-        }
-    }, 4000);
-
-
-    // --- LOGIKA DATABASE EXCEL ---
-    async function fetchDatabase() {
-        try {
-            const response = await fetch('db_nilai.xlsx?v=' + Date.now());
-            const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(new Uint8Array(arrayBuffer), {type: 'array'});
-            const data = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-            
-            totalPesertaGlobal = data.length;
-            DB_NILAI = {};
-            data.forEach(row => {
-                const k = row.Kelompok ? row.Kelompok.toString() : "Umum";
-                if(!DB_NILAI[k]) DB_NILAI[k] = [];
-                DB_NILAI[k].push(row.Nama);
-            });
-
-            updateKelompokList();
-            updateDashboardStats();
-        } catch (e) {
-            console.error(e);
-            alert("Database Excel (db_nilai.xlsx) tidak ditemukan atau format salah.");
-        }
-    }
-
-    function updateKelompokList() {
-        selectKel.innerHTML = '<option value="" disabled selected>Pilih Kelompok</option>';
-        Object.keys(DB_NILAI).sort((a,b)=>a-b).forEach(k => {
-            selectKel.innerHTML += `<option value="${k}">Kelompok ${k}</option>`;
-        });
-    }
-
-
-    // --- NAVIGATION & UI ---
-    function updateDashboardStats() {
-        const lokalData = JSON.parse(localStorage.getItem('rekapPN')) || [];
-        document.getElementById('count-lokal').innerText = lokalData.length;
-        document.getElementById('stat-total-peserta').innerText = totalPesertaGlobal || "--";
-        document.getElementById('tgl-skrg').innerText = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'short'});
-    }
-
-    function initForm(kategori) {
-        currentKategori = kategori;
-        // Penyesuaian teks tampilan agar lebih rapi
-        const labelMap = {
-            "Fisik": "Fisik",
-            "teknik": "Teknik",
-            "Mental": "Mental",
-            "Jurus": "Jurus",
-            "Kebangsaan": "Kebangsaan", // Sesuaikan typo
-            "Nahdlatul Ulama": "Ke-NU-an",
-            "Pagarnusa": "Ke-PN-an"
-        };
-        badgeKategori.innerText = labelMap[kategori] || kategori;
-        showPage('page-penilaian');
-    }
-
-    function showPage(id) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        window.scrollTo(0,0);
-    }
-
-    function goToDashboard() {
-        if(document.getElementById('page-penilaian').classList.contains('active')) {
-            if(!confirm("Keluar dari penilaian?")) return;
-        }
-        updateDashboardStats();
-        showPage('page-dashboard');
-    }
-
-
-    // --- FORM HANDLING ---
-    selectKel.addEventListener('change', function() {
-        const listNama = DB_NILAI[this.value] || [];
-        const lokal = JSON.parse(localStorage.getItem('rekapPN')) || [];
-        const sudahDinilai = lokal.filter(item => item.kategori === currentKategori).map(item => item.nama);
-
-        selectNama.innerHTML = '<option value="" disabled selected>Pilih Peserta</option>';
-        listNama.forEach(n => {
-            const isDone = sudahDinilai.includes(n);
-            const opt = document.createElement('option');
-            opt.value = n;
-            opt.textContent = isDone ? `✅ ${n}` : n;
-            if (isDone) opt.style.color = "#94a3b8"; 
-            selectNama.appendChild(opt);
-        });
-        selectNama.disabled = false;
-    });
-
-    selectSkor.addEventListener('change', function() {
-        customSkorInput.classList.toggle('hidden', this.value !== 'custom');
-        if(this.value === 'custom') {
-            customSkorInput.required = true;
-            customSkorInput.focus();
-        }
-    });
-
-document.getElementById('nilaiForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        // Ambil nilai skor
-        const skorValue = selectSkor.value === 'custom' ? customSkorInput.value : selectSkor.value;
-        const skorAngka = parseInt(skorValue);
-
-        // VALIDASI: Cegah nilai lebih dari 100
-        if (skorAngka > 100) {
-            alert("⚠️ Nilai tidak boleh lebih dari 100!");
-            customSkorInput.focus();
-            return; 
-        }
-
-        // VALIDASI: Cegah input kosong atau tidak valid
-        if (isNaN(skorAngka) || skorAngka < 0) {
-            alert("⚠️ Masukkan nilai skor yang valid!");
-            return;
-        }
-
-        const btn = document.getElementById('btnSimpan');
-        const payload = {
-            nama: selectNama.value,
-            skor: skorAngka,
-            kategori: currentKategori 
-        };
-
-        // Simpan ke Local Storage (Offline Backup)
-        let lokal = JSON.parse(localStorage.getItem('rekapPN')) || [];
-        lokal.push({...payload, waktu: new Date().toLocaleString('id-ID')});
-        localStorage.setItem('rekapPN', JSON.stringify(lokal));
-
-        // UI Loading
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Mengirim...';
-
-        try {
-            // PERUBAHAN UTAMA: Menggunakan URLSearchParams agar data terbaca oleh Apps Script tanpa kendala CORS
-            await fetch(SCRIPT_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain;charset=utf-8"
-                },
-                body: JSON.stringify(payload)
-            });
-
-            // Munculkan popup sukses jika berhasil lolos proses fetch
-            document.getElementById('popupSukses').style.display = 'flex';
-
-        } catch (err) {
-            console.error(err);
-            alert("Terjadi gangguan jaringan, namun data aman di memori HP.");
-            resetFormSetelahSimpan();
-        }
-    });
-
-    function resetFormSetelahSimpan() {
-        const btn = document.getElementById('btnSimpan');
-        selectNama.value = "";
-        selectSkor.value = "";
-        customSkorInput.value = "";
-        customSkorInput.classList.add('hidden');
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-cloud-arrow-up mr-2"></i> Simpan Penilaian';
-        selectKel.dispatchEvent(new Event('change')); 
-    }
-
-
-    // --- REKAP & EXPORT ---
-function loadRekapInternal() {
-        showPage('page-rekap');
-        const s = JSON.parse(localStorage.getItem('rekapPN')) || [];
-        
-        // Render tabel dengan tombol hapus (menggunakan index asli agar tidak salah hapus)
-        const reversedData = [...s].reverse();
-        
-        document.getElementById('tabel-rekap').innerHTML = reversedData.map((i, index) => {
-            // Hitung index asli karena data di-reverse
-            const realIndex = s.length - 1 - index;
-            
-            return `
-                <tr class="border-b">
-                    <td class="p-4 font-medium">${i.nama}</td>
-                    <td class="p-4 text-primary font-bold">${i.kategori}</td>
-                    <td class="p-4 font-bold text-slate-800">${i.skor}</td>
-                    <td class="p-4 text-center">
-                        <button onclick="hapusRiwayatLokal(${realIndex}, '${i.nama}')" class="text-red-500 hover:text-red-700 transition-colors p-2">
-                            <i class="fas fa-trash-can"></i>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    function downloadExcel() {
-        const s = JSON.parse(localStorage.getItem('rekapPN')) || [];
-        if(s.length === 0) return alert("Belum ada data.");
-        const ws = XLSX.utils.json_to_sheet(s);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Rekap");
-        XLSX.writeFile(wb, "Rekap_UKT_PN_Cibungbulang.xlsx");
-    }
-
-    window.onload = () => {
-        fetchDatabase();
-        updateConnectionStatus();
-    }
-    function tutupPopupDanLanjut() {
-        document.getElementById('popupSukses').style.display = 'none';
-        resetFormSetelahSimpan();
-        // Scroll kembali ke atas agar penguji mudah memilih peserta lagi
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function hapusRiwayatLokal(index, nama) {
-        // Tampilkan peringatan konfirmasi
-        const konfirmasi = confirm(`Hapus riwayat penilaian untuk "${nama}" dari HP ini?\nPastikan sudah menyimpan nilai yang telah diinput.`);
-        
-        if (konfirmasi) {
-            let s = JSON.parse(localStorage.getItem('rekapPN')) || [];
-            
-            // Hapus data berdasarkan index
-            s.splice(index, 1);
-            
-            // Simpan kembali ke localStorage
-            localStorage.setItem('rekapPN', JSON.stringify(s));
-            
-            // Refresh tampilan tabel dan statistik dashboard
-            loadRekapInternal();
-            updateDashboardStats();
-            
-            // Opsional: Pesan sukses kecil
-            console.log("Data lokal berhasil dihapus.");
-        }
-    }
-    function hapusSemuaRiwayatLokal() {
-        // Peringatan konfirmasi ganda agar tidak sengaja terhapus
-        const konfirmasi1 = confirm("⚠️ PERINGATAN: Anda akan menghapus SELURUH riwayat di HP ini.");
-        
-        if (konfirmasi1) {
-            const konfirmasi2 = confirm("Apakah Anda yakin? Data di Spreadsheet TIDAK akan terhapus, tapi riwayat di layar ini akan kosong.");
-            
-            if (konfirmasi2) {
-                // Menghapus kunci rekapPN dari Local Storage
-                localStorage.removeItem('rekapPN');
-                
-                // Refresh tampilan
-                loadRekapInternal();
-                updateDashboardStats();
-                
-                alert("Semua riwayat di HP berhasil dibersihkan.");
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Panel Penguji — UKT PSNU Pagarnusa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            pn: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
             }
+          }
         }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
     }
-</script>
-</body>
+    input[type="range"] {
+      accent-color: #065f46;
+    }
+    .check-row-active {
+      background-color: #ecfdf5;
+      border-color: #059669;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased pb-10">
 
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-sm px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 transition"></div>
+
+  <!-- LAYAR LOADING -->
+  <div id="viewLoading" class="min-h-screen flex flex-col items-center justify-center p-6 bg-pn-950 text-white">
+    <img src="logopn.png" alt="Logo PSNU Pagarnusa" class="w-16 h-16 object-contain mb-4 animate-pulse" />
+    <p class="text-sm font-bold tracking-wide">Memuat Panel Penguji...</p>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="viewApp" class="hidden min-h-screen flex flex-col">
+
+    <!-- HEADER STICKY -->
+    <header class="sticky top-0 z-30 bg-pn-900 text-white shadow-md">
+      <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="logopn.png" alt="Logo" class="w-9 h-9 object-contain shrink-0 bg-white/10 rounded-xl p-1" />
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 truncate">
+              UKT <span id="uktAngkatan">VI</span> PSNU PAGARNUSA
+            </p>
+            <h1 id="headerPengujiNama" class="text-sm font-extrabold truncate leading-tight">Penguji</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnRefresh" onclick="loadPengujiData(true)" title="Muat Ulang Data"
+            class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition">
+            <svg id="iconRefresh" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+          </button>
+          <button type="button" onclick="logout()"
+            class="px-3 py-2 rounded-xl bg-rose-500/90 hover:bg-rose-600 text-white text-xs font-bold transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Strip Tugas Aktif -->
+      <div class="bg-pn-950/70 border-t border-white/10">
+        <div class="max-w-lg mx-auto px-4 py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="headerTaskTitle" class="text-xs font-extrabold text-emerald-100 truncate">POS UJIAN</span>
+          </div>
+          <span id="lastSyncText" class="text-[10px] text-emerald-200/70 font-semibold shrink-0">-</span>
+        </div>
+      </div>
+
+      <!-- Switcher Tugas (Hanya muncul jika akun penguji bertipe ALL / Multi-Pos) -->
+      <div id="multiTaskBar" class="hidden bg-white border-b border-slate-200">
+        <div class="max-w-lg mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="switchActiveTask('HAFALAN')" data-task="HAFALAN" class="task-tab px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Hafalan</button>
+          <button type="button" onclick="switchActiveTask('POS1')" data-task="POS1" class="task-tab px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Pos 1</button>
+          <button type="button" onclick="switchActiveTask('POS2')" data-task="POS2" class="task-tab px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Pos 2</button>
+          <button type="button" onclick="switchActiveTask('POS3')" data-task="POS3" class="task-tab px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Pos 3</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 space-y-4">
+
+      <!-- Ringkasan Statistik -->
+      <section id="statsBar" class="grid grid-cols-3 gap-2.5"></section>
+
+      <!-- Alur Penjelasan Singkat Pos -->
+      <section id="taskInfoBanner" class="px-3.5 py-2.5 rounded-2xl bg-pn-50 border border-pn-100 text-xs text-pn-900 font-medium leading-relaxed"></section>
+
+      <!-- Bar Filter & Pencarian -->
+      <section id="filterBar" class="space-y-2.5"></section>
+
+      <!-- Daftar Peserta / Kelompok -->
+      <section id="listContainer" class="space-y-3 pb-6"></section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PENILAIAN HAFALAN (CHECKLIST SETORAN PER PESERTA)            -->
+  <!-- ===================================================================== -->
+  <div id="hafalanModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-pn-900 text-white flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="hafModalTingkat" class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-white/15">PUTIH</span>
+            <span id="hafModalKelompok" class="text-[11px] text-emerald-200 font-semibold truncate">Kelompok 01</span>
+          </div>
+          <h3 id="hafModalNama" class="text-base font-extrabold mt-1 truncate">Nama Peserta</h3>
+          <p id="hafModalUsername" class="text-[11px] text-emerald-200/80">UKT001</p>
+        </div>
+        <button type="button" onclick="closeModal('hafalanModal')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 shrink-0">
+          Tutup
+        </button>
+      </div>
+
+      <!-- Skor Live & Tombol Centang Semua -->
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <p class="text-[10px] font-bold uppercase text-slate-500">Skor Hafalan Otomatis</p>
+          <div class="flex items-baseline gap-2">
+            <span id="hafLiveScore" class="text-2xl font-extrabold text-pn-800">0</span>
+            <span id="hafLiveCount" class="text-xs font-semibold text-slate-500">(0/0 item lulus)</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleAllHafalan(true)" class="px-2.5 py-1.5 rounded-lg bg-pn-100 hover:bg-pn-600 hover:text-white text-pn-900 text-[11px] font-bold transition">
+            Centang Semua
+          </button>
+          <button type="button" onclick="toggleAllHafalan(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar Checklist Hafalan -->
+      <div class="p-4 overflow-y-auto flex-1 space-y-2.5">
+        <div id="hafChecklistWrap" class="space-y-2"></div>
+
+        <div class="pt-2">
+          <label for="hafCatatan" class="block text-xs font-bold text-slate-700 mb-1">Catatan Penguji (Opsional)</label>
+          <textarea id="hafCatatan" rows="2" placeholder="Contoh: Lancar, tajwid baik / perlu diperbaiki pada doa..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-800 focus:outline-none focus:border-pn-700"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer Simpan -->
+      <div class="p-4 bg-white border-t border-slate-200 pb-[max(1rem,env(safe-area-inset-bottom))] shrink-0">
+        <button type="button" id="btnSaveHafalan" onclick="saveHafalan()"
+          class="w-full py-3.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-sm font-extrabold shadow-md transition disabled:opacity-60">
+          Simpan Nilai Hafalan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: POS 1 — KONFIRMASI ABSENSI & PEMBERANGKATAN KELOMPOK         -->
+  <!-- ===================================================================== -->
+  <div id="pos1Modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-pn-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Pos 1 — Pemberangkatan</p>
+          <h3 id="pos1ModalTitle" class="text-base font-extrabold truncate mt-0.5">Kelompok 01</h3>
+        </div>
+        <button type="button" onclick="closeModal('pos1Modal')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">
+          Tutup
+        </button>
+      </div>
+
+      <div class="px-5 py-3 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 font-medium shrink-0">
+        Pastikan kehadiran setiap peserta di bawah ini. Peserta yang ditandai <strong>Hadir</strong> akan muncul di daftar penilaian <strong>Pos 2</strong> dan <strong>Pos 3</strong>.
+      </div>
+
+      <div id="pos1MembersWrap" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+
+      <div class="p-4 bg-white border-t border-slate-200 pb-[max(1rem,env(safe-area-inset-bottom))] shrink-0 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
+          <span>Peserta Siap Berangkat:</span>
+          <span id="pos1HadirCount" class="text-pn-800">0 / 0 Hadir</span>
+        </div>
+        <button type="button" id="btnConfirmPos1" onclick="confirmPos1Departure()"
+          class="w-full py-3.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-sm font-extrabold shadow-md transition disabled:opacity-60">
+          Konfirmasi &amp; Berangkatkan Kelompok
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: POS 2 & POS 3 — PENILAIAN PESERTA DALAM KELOMPOK             -->
+  <!-- ===================================================================== -->
+  <div id="posScoreModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[94dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-pn-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <p id="posScoreSubtitle" class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Pos 2 — Sejarah &amp; Fisik</p>
+          <h3 id="posScoreTitle" class="text-base font-extrabold truncate mt-0.5">Kelompok 01</h3>
+        </div>
+        <button type="button" onclick="closeModal('posScoreModal')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">
+          Tutup
+        </button>
+      </div>
+
+      <div id="posScoreMeta" class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-between shrink-0"></div>
+
+      <!-- Daftar Kartu Input Nilai per Peserta -->
+      <div id="posScoreListWrap" class="p-4 overflow-y-auto flex-1 space-y-3.5 bg-slate-100"></div>
+
+      <!-- Footer Simpan Kelompok -->
+      <div class="p-4 bg-white border-t border-slate-200 pb-[max(1rem,env(safe-area-inset-bottom))] shrink-0">
+        <button type="button" id="btnSavePosScore" onclick="savePosGroupScores()"
+          class="w-full py-3.5 rounded-xl bg-pn-800 hover:bg-pn-900 text-white text-sm font-extrabold shadow-md transition disabled:opacity-60">
+          Simpan Nilai Kelompok
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+    // Samakan URL Web App GAS dengan loginukt.html setelah backend dibuat.
+    // =========================================================================
+    const DEFAULT_API_URL = "";
+
+    const SESSION_KEY = "ukt_pagarnusa_session";
+    const CONFIG_KEY = "ukt_pagarnusa_config";
+    const DEMO_DB_KEY = "ukt_pagarnusa_demo_db";
+
+    const BELT_STYLES = {
+      PUTIH: "bg-white text-slate-800 border-slate-300",
+      KUNING: "bg-yellow-100 text-yellow-900 border-yellow-400",
+      MERAH: "bg-red-100 text-red-900 border-red-400",
+      BIRU: "bg-blue-100 text-blue-900 border-blue-400",
+      COKELAT: "bg-amber-900 text-amber-50 border-amber-950"
+    };
+
+    const TASK_META = {
+      HAFALAN: {
+        title: "PENGUJI HAFALAN",
+        info: "Pilih peserta atau kelompok, lalu centang setoran hafalan yang telah ditetapkan sesuai tingkatan sabuk peserta."
+      },
+      POS1: {
+        title: "POS 1 — PEMBERANGKATAN",
+        info: "Verifikasi kehadiran peserta per kelompok dan konfirmasi pemberangkatan. Kelompok yang dikonfirmasi otomatis terbuka di Pos 2."
+      },
+      POS2: {
+        title: "POS 2 — SEJARAH & FISIK",
+        info: "Menampilkan kelompok yang sudah dikonfirmasi berangkat oleh Pos 1. Setelah dinilai, kelompok otomatis diteruskan ke Pos 3."
+      },
+      POS3: {
+        title: "POS 3 — SENAMAN & MENTAL",
+        info: "Menampilkan kelompok yang sudah diberangkatkan Pos 1 dan tuntas dinilai di Pos 2 (Sejarah & Fisik)."
+      }
+    };
+
+    // Data Default Simulasi (sinkron dengan loginukt.html, peserta-cbt.html, operator.html)
+    const DEFAULT_DEMO_PESERTA = [
+      { username: "UKT001", nama: "Ahmad Fauzi", tingkat: "PUTIH", kelompok: "Kelompok 01", ranting: "Ranting Kemang" },
+      { username: "UKT006", nama: "Dimas Saputra", tingkat: "PUTIH", kelompok: "Kelompok 01", ranting: "Ranting Kemang" },
+      { username: "UKT002", nama: "Siti Rahmawati", tingkat: "KUNING", kelompok: "Kelompok 02", ranting: "Ranting Bojong" },
+      { username: "UKT007", nama: "Aulia Zahra", tingkat: "KUNING", kelompok: "Kelompok 02", ranting: "Ranting Bojong" },
+      { username: "UKT003", nama: "Bagas Pratama", tingkat: "MERAH", kelompok: "Kelompok 03", ranting: "Ranting Jampang" },
+      { username: "UKT008", nama: "Fajar Nugroho", tingkat: "MERAH", kelompok: "Kelompok 03", ranting: "Ranting Jampang" },
+      { username: "UKT004", nama: "Nadia Putri", tingkat: "BIRU", kelompok: "Kelompok 04", ranting: "Ranting Kahuripan" },
+      { username: "UKT005", nama: "Rizky Maulana", tingkat: "COKELAT", kelompok: "Kelompok 05", ranting: "Ranting Kemang" }
+    ];
+
+    const DEFAULT_MASTER_HAFALAN = {
+      PUTIH: [
+        { id: "HP1", judul: "Prasetya Pagarnusa" },
+        { id: "HP2", judul: "Salam & Moto Pagarnusa (Laa Ghaliba Illa Billah)" },
+        { id: "HP3", judul: "Syahadat, Rukun Iman & Rukun Islam" },
+        { id: "HP4", judul: "Surat Al-Fatihah, An-Nas, Al-Falaq, Al-Ikhlas" },
+        { id: "HP5", judul: "Sejarah Singkat Lahirnya Pagarnusa (3 Jan 1986)" }
+      ],
+      KUNING: [
+        { id: "HK1", judul: "Prasetya Pagarnusa & Pengamalannya" },
+        { id: "HK2", judul: "Arti Lengkap Lambang PSNU Pagarnusa" },
+        { id: "HK3", judul: "Bacaan Sholat & Doa Qunut Subuh" },
+        { id: "HK4", judul: "Surat Al-Lahab s/d Al-Fil" },
+        { id: "HK5", judul: "Mars Pagarnusa & Mars Ya Lal Wathon" }
+      ],
+      MERAH: [
+        { id: "HM1", judul: "Bacaan Tahlil & Doa Arwah Ringkas" },
+        { id: "HM2", judul: "Prinsip Aswaja (Tawassuth, Tawazun, Tasamuh, I'tidal)" },
+        { id: "HM3", judul: "Surat Al-Humazah s/d At-Takatsur" },
+        { id: "HM4", judul: "Struktur Kepengurusan NU & Pagarnusa (PR - PP)" },
+        { id: "HM5", judul: "Sejarah KH. Maksum Jauhari (Gus Maksum)" }
+      ],
+      BIRU: [
+        { id: "HB1", judul: "Tahlil Lengkap & Memimpin Doa Bersama" },
+        { id: "HB2", judul: "Surat Al-Qari'ah s/d Al-Zalzalah" },
+        { id: "HB3", judul: "Dalil Amaliyah Nahdliyah (Tawasul, Ziarah, Qunut)" },
+        { id: "HB4", judul: "Peraturan Pertandingan IPSI Dasar" },
+        { id: "HB5", judul: "Etika Kader & Kepemimpinan Organisasi" }
+      ],
+      COKELAT: [
+        { id: "HC1", judul: "Memimpin Tahlil, Istighotsah & Doa Penutup" },
+        { id: "HC2", judul: "Wawasan Ke-NU-an, Kebangsaan & Ukhuwah" },
+        { id: "HC3", judul: "Metodologi Melatih & Pembinaan Santri" },
+        { id: "HC4", judul: "Manajemen Keamanan & Pertolongan Pertama Latihan" },
+        { id: "HC5", judul: "Komitmen Pengabdian & Kaderisasi Asisten Pelatih" }
+      ]
+    };
+
+    // State Global
+    let session = null;
+    let apiUrl = "";
+    let activeTask = "HAFALAN"; // HAFALAN | POS1 | POS2 | POS3
+
+    // Data State
+    let state = {
+      angkatan: "VI",
+      peserta: [],
+      masterHafalan: {},
+      kelompokStatus: {},
+      nilaiHafalan: {},
+      nilaiPos2: {},
+      nilaiPos3: {}
+    };
+
+    // Filter State
+    let searchQuery = "";
+    let filterStatus = "BELUM";   // BELUM | SUDAH | SEMUA
+    let filterTingkat = "SEMUA";
+    let hafalanGroupMode = "PESERTA"; // PESERTA | KELOMPOK
+
+    // Active Modal Context
+    let editingHafalanUsername = null;
+    let editingHafalanChecked = new Set();
+    let editingPos1Group = null;
+    let editingPos1Absensi = {};
+    let editingPosScoreGroup = null;
+    let editingPosScoreStage = null; // POS2 | POS3
+    let editingPosScoreDraft = {};   // { [username]: { m1, m2, catatan } }
+
+    // =========================================================================
+    // INISIALISASI & AUTH GUARD
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return redirectToLogin();
+        session = JSON.parse(raw);
+        if (!session || session.role !== "PENGUJI" || !session.user) {
+          return redirectToLogin();
+        }
+      } catch (_) {
+        return redirectToLogin();
+      }
+
+      apiUrl = (DEFAULT_API_URL || session.api_url || "").trim();
+
+      const assignedTask = (session.user.tugas || "ALL").toUpperCase();
+      if (assignedTask === "ALL") {
+        document.getElementById("multiTaskBar").classList.remove("hidden");
+        activeTask = "HAFALAN";
+      } else {
+        activeTask = TASK_META[assignedTask] ? assignedTask : "HAFALAN";
+      }
+
+      document.getElementById("headerPengujiNama").textContent = session.user.nama || session.user.username;
+
+      await loadPengujiData(false);
+      document.getElementById("viewLoading").classList.add("hidden");
+      document.getElementById("viewApp").classList.remove("hidden");
+    });
+
+    function redirectToLogin() {
+      window.location.href = "loginukt.html";
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = "loginukt.html";
+    }
+
+    function switchActiveTask(task) {
+      activeTask = task;
+      searchQuery = "";
+      filterStatus = "BELUM";
+      filterTingkat = "SEMUA";
+      renderApp();
+    }
+
+    // =========================================================================
+    // MUAT DATA (GOOGLE APPS SCRIPT ATAU SIMULASI LOKAL)
+    // =========================================================================
+    async function loadPengujiData(isManualRefresh) {
+      const icon = document.getElementById("iconRefresh");
+      if (icon) icon.classList.add("animate-spin");
+
+      try {
+        const cachedCfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
+        if (cachedCfg && cachedCfg.angkatan) state.angkatan = cachedCfg.angkatan;
+
+        if (apiUrl) {
+          const url = `${apiUrl}?action=getPengujiData&tugas=${encodeURIComponent(activeTask)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Gagal mengambil data dari server.");
+          const json = await res.json();
+          if (!json.success) throw new Error(json.message || "Gagal memuat data penguji.");
+
+          const d = json.data || {};
+          state.angkatan = d.angkatan || state.angkatan;
+          state.peserta = Array.isArray(d.peserta) ? d.peserta : [];
+          state.masterHafalan = d.masterHafalan || DEFAULT_MASTER_HAFALAN;
+          state.kelompokStatus = d.kelompokStatus || {};
+          state.nilaiHafalan = d.nilaiHafalan || {};
+          state.nilaiPos2 = d.nilaiPos2 || {};
+          state.nilaiPos3 = d.nilaiPos3 || {};
+        } else {
+          // Mode Simulasi Lokal (berbagi data dengan operator.html & peserta-cbt.html)
+          if (isManualRefresh) await new Promise((r) => setTimeout(r, 250));
+          const db = ensureDemoDbSeeded();
+          state.angkatan = (db.config && db.config.angkatan) || state.angkatan;
+          state.peserta = db.peserta || DEFAULT_DEMO_PESERTA;
+          state.masterHafalan = db.masterHafalan || DEFAULT_MASTER_HAFALAN;
+          state.kelompokStatus = db.kelompokStatus || {};
+          state.nilaiHafalan = db.nilaiHafalan || {};
+          state.nilaiPos2 = db.nilaiPos2 || {};
+          state.nilaiPos3 = db.nilaiPos3 || {};
+        }
+
+        document.getElementById("uktAngkatan").textContent = state.angkatan;
+        document.getElementById("lastSyncText").textContent =
+          "Sync " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+        renderApp();
+        if (isManualRefresh) showToast("success", "Data terbaru berhasil dimuat.");
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyinkronkan data.");
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+      }
+    }
+
+    // =========================================================================
+    // RENDER ANTARMUKA UTAMA PER TUGAS
+    // =========================================================================
+    function renderApp() {
+      const meta = TASK_META[activeTask];
+      document.getElementById("headerTaskTitle").textContent = meta.title;
+      document.getElementById("taskInfoBanner").textContent = meta.info;
+
+      // Update style tab jika mode multi-task
+      document.querySelectorAll(".task-tab").forEach((btn) => {
+        const isActive = btn.dataset.task === activeTask;
+        btn.className = `task-tab px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
+          isActive ? "bg-pn-800 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+        }`;
+      });
+
+      if (activeTask === "HAFALAN") {
+        renderHafalanView();
+      } else if (activeTask === "POS1") {
+        renderPos1View();
+      } else if (activeTask === "POS2") {
+        renderPos2View();
+      } else if (activeTask === "POS3") {
+        renderPos3View();
+      }
+    }
+
+    // =========================================================================
+    // VIEW 1: HAFALAN (PER PESERTA / PER KELOMPOK)
+    // =========================================================================
+    function renderHafalanView() {
+      const total = state.peserta.length;
+      const sudah = state.peserta.filter((p) => Boolean(state.nilaiHafalan[p.username])).length;
+      const belum = total - sudah;
+
+      renderStats([
+        { label: "Total Peserta", value: total, tone: "slate" },
+        { label: "Belum Setor", value: belum, tone: "amber" },
+        { label: "Sudah Dinilai", value: sudah, tone: "emerald" }
+      ]);
+
+      document.getElementById("filterBar").innerHTML = `
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-2.5 shadow-xs">
+          <!-- Mode Tampilan Peserta / Kelompok -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+            <button type="button" onclick="setHafalanMode('PESERTA')"
+              class="py-1.5 rounded-lg text-xs font-bold transition ${hafalanGroupMode === "PESERTA" ? "bg-white text-pn-900 shadow-xs" : "text-slate-500"}">
+              Daftar Peserta
+            </button>
+            <button type="button" onclick="setHafalanMode('KELOMPOK')"
+              class="py-1.5 rounded-lg text-xs font-bold transition ${hafalanGroupMode === "KELOMPOK" ? "bg-white text-pn-900 shadow-xs" : "text-slate-500"}">
+              Per Kelompok
+            </button>
+          </div>
+
+          <!-- Search -->
+          <div class="relative">
+            <input type="text" value="${escapeHtml(searchQuery)}" oninput="onSearchInput(this.value)"
+              placeholder="Cari nama, username, atau kelompok..."
+              class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:bg-white focus:border-pn-700" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+
+          <!-- Filter Status & Tingkat -->
+          <div class="flex items-center gap-2">
+            <div class="flex-1 grid grid-cols-3 gap-1">
+              ${["BELUM", "SUDAH", "SEMUA"].map((st) => `
+                <button type="button" onclick="setFilterStatus('${st}')"
+                  class="py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                    filterStatus === st ? "bg-pn-800 text-white border-pn-800" : "bg-white text-slate-600 border-slate-200"
+                  }">${st === "BELUM" ? "Belum" : st === "SUDAH" ? "Sudah" : "Semua"}</button>
+              `).join("")}
+            </div>
+            <select onchange="setFilterTingkat(this.value)"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 focus:outline-none focus:border-pn-700">
+              <option value="SEMUA" ${filterTingkat === "SEMUA" ? "selected" : ""}>Semua Sabuk</option>
+              ${["PUTIH", "KUNING", "MERAH", "BIRU", "COKELAT"].map((t) =>
+                `<option value="${t}" ${filterTingkat === t ? "selected" : ""}>${t}</option>`
+              ).join("")}
+            </select>
+          </div>
+        </div>
+      `;
+
+      const filtered = state.peserta.filter((p) => {
+        const hasScore = Boolean(state.nilaiHafalan[p.username]);
+        if (filterStatus === "BELUM" && hasScore) return false;
+        if (filterStatus === "SUDAH" && !hasScore) return false;
+        if (filterTingkat !== "SEMUA" && (p.tingkat || "").toUpperCase() !== filterTingkat) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const match = (p.nama || "").toLowerCase().includes(q)
+            || (p.username || "").toLowerCase().includes(q)
+            || (p.kelompok || "").toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("listContainer");
+      if (filtered.length === 0) {
+        listEl.innerHTML = renderEmptyState("Tidak ada peserta sesuai filter", "Coba ubah filter status atau kata kunci pencarian.");
+        return;
+      }
+
+      if (hafalanGroupMode === "KELOMPOK") {
+        const grouped = groupParticipants(filtered);
+        listEl.innerHTML = Object.keys(grouped).sort().map((grpName) => {
+          const members = grouped[grpName];
+          const doneCount = members.filter((m) => Boolean(state.nilaiHafalan[m.username])).length;
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(grpName)}</span>
+                <span class="text-[11px] font-bold ${doneCount === members.length ? "text-emerald-700" : "text-amber-700"}">
+                  ${doneCount}/${members.length} Selesai
+                </span>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${members.map((p) => renderHafalanCardInner(p, true)).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        listEl.innerHTML = filtered.map((p) => `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            ${renderHafalanCardInner(p, false)}
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderHafalanCardInner(p, compact) {
+      const tingkat = (p.tingkat || "PUTIH").toUpperCase();
+      const scoreObj = state.nilaiHafalan[p.username];
+      const beltClass = BELT_STYLES[tingkat] || BELT_STYLES.PUTIH;
+
+      return `
+        <button type="button" onclick="openHafalanModal('${escapeAttr(p.username)}')"
+          class="w-full text-left px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100 transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border ${beltClass}">${tingkat}</span>
+              ${!compact ? `<span class="text-[11px] font-semibold text-slate-500">${escapeHtml(p.kelompok || "-")}</span>` : ""}
+              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(p.username)}</span>
+            </div>
+            <p class="text-sm font-extrabold text-slate-900 truncate mt-1">${escapeHtml(p.nama)}</p>
+            ${scoreObj ? `<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">${(scoreObj.checkedIds || []).length}/${scoreObj.totalItem || 0} hafalan lulus • Oleh ${escapeHtml(scoreObj.penguji || "Penguji")}</p>` : `<p class="text-[11px] text-slate-400 font-medium mt-0.5">Ketuk untuk ceklis setoran hafalan</p>`}
+          </div>
+
+          <div class="shrink-0 text-right">
+            ${scoreObj
+              ? `<div class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm">${scoreObj.skor}</div>
+                 <span class="text-[10px] font-bold text-emerald-700">Edit</span>`
+              : `<span class="px-3 py-2 rounded-xl bg-pn-800 text-white text-xs font-bold inline-block">Nilai</span>`
+            }
+          </div>
+        </button>
+      `;
+    }
+
+    function openHafalanModal(username) {
+      const p = state.peserta.find((item) => item.username === username);
+      if (!p) return;
+
+      const tingkat = (p.tingkat || "PUTIH").toUpperCase();
+      const items = state.masterHafalan[tingkat] || DEFAULT_MASTER_HAFALAN[tingkat] || [];
+      const existing = state.nilaiHafalan[username];
+
+      editingHafalanUsername = username;
+      editingHafalanChecked = new Set(existing && Array.isArray(existing.checkedIds) ? existing.checkedIds : []);
+
+      document.getElementById("hafModalTingkat").textContent = `UJIAN ${tingkat}`;
+      document.getElementById("hafModalKelompok").textContent = p.kelompok || "-";
+      document.getElementById("hafModalNama").textContent = p.nama;
+      document.getElementById("hafModalUsername").textContent = `${p.username} • ${p.ranting || "PSNU Pagarnusa"}`;
+      document.getElementById("hafCatatan").value = existing ? (existing.catatan || "") : "";
+
+      renderHafalanChecklistItems(items);
+      document.getElementById("hafalanModal").classList.remove("hidden");
+    }
+
+    function renderHafalanChecklistItems(items) {
+      const wrap = document.getElementById("hafChecklistWrap");
+      if (!items || items.length === 0) {
+        wrap.innerHTML = `<p class="text-xs text-rose-600 font-semibold p-3 bg-rose-50 rounded-xl">Daftar materi hafalan untuk tingkat ini belum diinput Operator.</p>`;
+        updateHafalanLiveScore(0);
+        return;
+      }
+
+      wrap.innerHTML = items.map((item, idx) => {
+        const checked = editingHafalanChecked.has(item.id);
+        return `
+          <label onclick="toggleHafalanItem('${escapeAttr(item.id)}')"
+            class="flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition select-none ${
+              checked ? "check-row-active" : "bg-white border-slate-200 hover:border-slate-300"
+            }">
+            <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition ${
+              checked ? "bg-pn-700 border-pn-700 text-white" : "bg-white border-slate-300"
+            }">
+              ${checked ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-bold text-slate-400">Setoran #${idx + 1}</p>
+              <p class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(item.judul)}</p>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      updateHafalanLiveScore(items.length);
+    }
+
+    function toggleHafalanItem(itemId) {
+      if (editingHafalanChecked.has(itemId)) editingHafalanChecked.delete(itemId);
+      else editingHafalanChecked.add(itemId);
+
+      const p = state.peserta.find((x) => x.username === editingHafalanUsername);
+      const tingkat = ((p && p.tingkat) || "PUTIH").toUpperCase();
+      const items = state.masterHafalan[tingkat] || DEFAULT_MASTER_HAFALAN[tingkat] || [];
+      renderHafalanChecklistItems(items);
+    }
+
+    function toggleAllHafalan(selectAll) {
+      const p = state.peserta.find((x) => x.username === editingHafalanUsername);
+      const tingkat = ((p && p.tingkat) || "PUTIH").toUpperCase();
+      const items = state.masterHafalan[tingkat] || DEFAULT_MASTER_HAFALAN[tingkat] || [];
+      editingHafalanChecked = selectAll ? new Set(items.map((i) => i.id)) : new Set();
+      renderHafalanChecklistItems(items);
+    }
+
+    function updateHafalanLiveScore(totalItems) {
+      const checkedCount = editingHafalanChecked.size;
+      const skor = totalItems > 0 ? Math.round((checkedCount / totalItems) * 100) : 0;
+      document.getElementById("hafLiveScore").textContent = skor;
+      document.getElementById("hafLiveCount").textContent = `(${checkedCount}/${totalItems} item lulus)`;
+    }
+
+    async function saveHafalan() {
+      const p = state.peserta.find((x) => x.username === editingHafalanUsername);
+      if (!p) return;
+
+      const tingkat = (p.tingkat || "PUTIH").toUpperCase();
+      const items = state.masterHafalan[tingkat] || DEFAULT_MASTER_HAFALAN[tingkat] || [];
+      const checkedIds = Array.from(editingHafalanChecked);
+      const skor = items.length > 0 ? Math.round((checkedIds.length / items.length) * 100) : 0;
+      const catatan = document.getElementById("hafCatatan").value.trim();
+      const updatedAt = getTimeNow();
+
+      const record = {
+        username: p.username,
+        nama: p.nama,
+        tingkat: tingkat,
+        kelompok: p.kelompok || "-",
+        checkedIds: checkedIds,
+        totalItem: items.length,
+        skor: skor,
+        catatan: catatan,
+        penguji: session.user.nama || session.user.username,
+        updatedAt: updatedAt
+      };
+
+      const btn = document.getElementById("btnSaveHafalan");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "saveHafalan", ...record });
+          if (!res.success) throw new Error(res.message || "Gagal menyimpan nilai hafalan.");
+        } else {
+          await new Promise((r) => setTimeout(r, 200));
+          const db = ensureDemoDbSeeded();
+          db.nilaiHafalan = db.nilaiHafalan || {};
+          db.nilaiHafalan[p.username] = record;
+          saveDemoDb(db);
+        }
+
+        state.nilaiHafalan[p.username] = record;
+        closeModal("hafalanModal");
+        renderApp();
+        showToast("success", `Hafalan ${p.nama} tersimpan (Skor: ${skor}).`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyimpan data.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Nilai Hafalan";
+      }
+    }
+
+    // =========================================================================
+    // VIEW 2: POS 1 — PEMBERANGKATAN KELOMPOK
+    // =========================================================================
+    function renderPos1View() {
+      const grouped = groupParticipants(state.peserta);
+      const groupNames = Object.keys(grouped).sort();
+
+      const sudahBerangkat = groupNames.filter((g) => isGroupDeparted(g)).length;
+      const menunggu = groupNames.length - sudahBerangkat;
+
+      renderStats([
+        { label: "Total Kelompok", value: groupNames.length, tone: "slate" },
+        { label: "Belum Berangkat", value: menunggu, tone: "amber" },
+        { label: "Sudah Berangkat", value: sudahBerangkat, tone: "emerald" }
+      ]);
+
+      renderPosFilterBar("BELUM", "Belum Berangkat", "Sudah Berangkat");
+
+      const visibleGroups = groupNames.filter((g) => {
+        const departed = isGroupDeparted(g);
+        if (filterStatus === "BELUM" && departed) return false;
+        if (filterStatus === "SUDAH" && !departed) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchGroup = g.toLowerCase().includes(q);
+          const matchMember = grouped[g].some((m) => (m.nama || "").toLowerCase().includes(q));
+          if (!matchGroup && !matchMember) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("listContainer");
+      if (visibleGroups.length === 0) {
+        listEl.innerHTML = renderEmptyState("Tidak ada kelompok di daftar ini", "Semua kelompok sudah sesuai status filter atau ubah tab di atas.");
+        return;
+      }
+
+      listEl.innerHTML = visibleGroups.map((grpName) => {
+        const members = grouped[grpName];
+        const info = state.kelompokStatus[grpName] || {};
+        const departed = isGroupDeparted(grpName);
+        const tingkatSet = [...new Set(members.map((m) => (m.tingkat || "PUTIH").toUpperCase()))];
+        const hadirCount = departed
+          ? members.filter((m) => (info.absensi && info.absensi[m.username]) !== "TIDAK_HADIR").length
+          : members.length;
+
+        return `
+          <div class="bg-white rounded-2xl border ${departed ? "border-emerald-300" : "border-slate-200"} shadow-xs p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${tingkatSet.map((t) => `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${BELT_STYLES[t] || BELT_STYLES.PUTIH}">${t}</span>`).join("")}
+                  <span class="text-[11px] font-bold text-slate-400">${members.length} Peserta</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">${escapeHtml(grpName)}</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                  ${members.map((m) => escapeHtml(m.nama)).join(", ")}
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0 ${
+                departed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+              }">
+                ${departed ? getStageLabel(info.status) : "MENUNGGU"}
+              </span>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-500">
+                ${departed ? `Berangkat ${info.waktuBerangkat || "-"} • ${hadirCount}/${members.length} Hadir` : "Siap dicek absensi & diberangkatkan"}
+              </span>
+              <button type="button" onclick="openPos1Modal('${escapeAttr(grpName)}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition shrink-0 ${
+                  departed
+                    ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    : "bg-pn-800 hover:bg-pn-900 text-white shadow-xs"
+                }">
+                ${departed ? "Cek / Ubah Absensi" : "Konfirmasi Berangkat"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openPos1Modal(grpName) {
+      const members = state.peserta.filter((p) => (p.kelompok || "Tanpa Kelompok") === grpName);
+      const existingInfo = state.kelompokStatus[grpName] || {};
+
+      editingPos1Group = grpName;
+      editingPos1Absensi = {};
+      members.forEach((m) => {
+        editingPos1Absensi[m.username] =
+          (existingInfo.absensi && existingInfo.absensi[m.username]) || "HADIR";
+      });
+
+      document.getElementById("pos1ModalTitle").textContent = grpName;
+      renderPos1Members(members);
+      document.getElementById("pos1Modal").classList.remove("hidden");
+    }
+
+    function renderPos1Members(members) {
+      const wrap = document.getElementById("pos1MembersWrap");
+      wrap.innerHTML = members.map((m) => {
+        const isHadir = editingPos1Absensi[m.username] !== "TIDAK_HADIR";
+        const tingkat = (m.tingkat || "PUTIH").toUpperCase();
+        return `
+          <div class="p-3.5 rounded-2xl border-2 flex items-center justify-between gap-3 ${
+            isHadir ? "border-emerald-300 bg-emerald-50/50" : "border-rose-200 bg-rose-50/50"
+          }">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${BELT_STYLES[tingkat] || BELT_STYLES.PUTIH}">${tingkat}</span>
+                <span class="text-[10px] font-mono text-slate-500">${escapeHtml(m.username)}</span>
+              </div>
+              <p class="text-sm font-extrabold text-slate-900 truncate mt-0.5">${escapeHtml(m.nama)}</p>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="setMemberAbsensi('${escapeAttr(m.username)}', 'HADIR')"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                  isHadir ? "bg-pn-700 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-500"
+                }">Hadir</button>
+              <button type="button" onclick="setMemberAbsensi('${escapeAttr(m.username)}', 'TIDAK_HADIR')"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                  !isHadir ? "bg-rose-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-500"
+                }">Absen</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const hadirCount = members.filter((m) => editingPos1Absensi[m.username] !== "TIDAK_HADIR").length;
+      document.getElementById("pos1HadirCount").textContent = `${hadirCount} / ${members.length} Hadir`;
+    }
+
+    function setMemberAbsensi(username, status) {
+      editingPos1Absensi[username] = status;
+      const members = state.peserta.filter((p) => (p.kelompok || "Tanpa Kelompok") === editingPos1Group);
+      renderPos1Members(members);
+    }
+
+    async function confirmPos1Departure() {
+      const grpName = editingPos1Group;
+      if (!grpName) return;
+
+      const existing = state.kelompokStatus[grpName] || {};
+      // Jangan turunkan status jika kelompok ternyata sudah di Pos 2 / Pos 3 (saat koreksi absensi)
+      const nextStatus = (existing.status === "SELESAI_POS2" || existing.status === "SELESAI_POS3")
+        ? existing.status
+        : "BERANGKAT_POS1";
+
+      const payload = {
+        kelompok: grpName,
+        status: nextStatus,
+        waktuBerangkat: existing.waktuBerangkat || getTimeNow(),
+        pengujiPos1: session.user.nama || session.user.username,
+        absensi: { ...editingPos1Absensi }
+      };
+
+      const btn = document.getElementById("btnConfirmPos1");
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({ action: "confirmPos1", ...payload });
+          if (!res.success) throw new Error(res.message || "Gagal mengkonfirmasi pemberangkatan.");
+        } else {
+          await new Promise((r) => setTimeout(r, 200));
+          const db = ensureDemoDbSeeded();
+          db.kelompokStatus = db.kelompokStatus || {};
+          db.kelompokStatus[grpName] = { ...(db.kelompokStatus[grpName] || {}), ...payload };
+          saveDemoDb(db);
+        }
+
+        state.kelompokStatus[grpName] = { ...existing, ...payload };
+        closeModal("pos1Modal");
+        renderApp();
+        showToast("success", `${grpName} dikonfirmasi berangkat. Kini terbuka di Pos 2!`);
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyimpan pemberangkatan.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Konfirmasi & Berangkatkan Kelompok";
+      }
+    }
+
+    // =========================================================================
+    // VIEW 3: POS 2 — SEJARAH & FISIK (HANYA KELOMPOK TERKONFIRMASI POS 1)
+    // =========================================================================
+    function renderPos2View() {
+      const grouped = groupParticipants(state.peserta);
+      const groupNames = Object.keys(grouped).sort();
+
+      // Gatekeeping: Hanya kelompok yang SUDAH diberangkatkan Pos 1
+      const eligible = groupNames.filter((g) => isGroupDeparted(g));
+      const belumPos2 = eligible.filter((g) => (state.kelompokStatus[g] || {}).status === "BERANGKAT_POS1");
+      const sudahPos2 = eligible.filter((g) => {
+        const st = (state.kelompokStatus[g] || {}).status;
+        return st === "SELESAI_POS2" || st === "SELESAI_POS3";
+      });
+
+      renderStats([
+        { label: "Siap Diuji Pos 2", value: belumPos2.length, tone: "amber" },
+        { label: "Selesai Pos 2", value: sudahPos2.length, tone: "emerald" },
+        { label: "Belum dr Pos 1", value: groupNames.length - eligible.length, tone: "slate" }
+      ]);
+
+      renderPosFilterBar("BELUM", "Antrean Pos 2", "Sudah Dinilai");
+
+      const visible = eligible.filter((g) => {
+        const st = (state.kelompokStatus[g] || {}).status;
+        const isDone = st === "SELESAI_POS2" || st === "SELESAI_POS3";
+        if (filterStatus === "BELUM" && isDone) return false;
+        if (filterStatus === "SUDAH" && !isDone) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!g.toLowerCase().includes(q) && !grouped[g].some((m) => (m.nama || "").toLowerCase().includes(q))) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("listContainer");
+      if (visible.length === 0) {
+        const msg = eligible.length === 0
+          ? "Belum ada kelompok yang dikonfirmasi berangkat oleh Penguji Pos 1. Tekan tombol Refresh di pojok kanan atas untuk cek pembaruan."
+          : "Tidak ada kelompok pada tab filter ini.";
+        listEl.innerHTML = renderEmptyState("Antrean Pos 2 Kosong", msg);
+        return;
+      }
+
+      listEl.innerHTML = visible.map((grpName) => renderPosGroupCard(grpName, grouped[grpName], "POS2")).join("");
+    }
+
+    // =========================================================================
+    // VIEW 4: POS 3 — SENAMAN & MENTAL (HANYA KELOMPOK SELESAI POS 1 & POS 2)
+    // =========================================================================
+    function renderPos3View() {
+      const grouped = groupParticipants(state.peserta);
+      const groupNames = Object.keys(grouped).sort();
+
+      // Gatekeeping ketat: Harus sudah berangkat Pos 1 DAN selesai Pos 2
+      const eligible = groupNames.filter((g) => {
+        const st = (state.kelompokStatus[g] || {}).status;
+        return st === "SELESAI_POS2" || st === "SELESAI_POS3";
+      });
+      const belumPos3 = eligible.filter((g) => (state.kelompokStatus[g] || {}).status === "SELESAI_POS2");
+      const sudahPos3 = eligible.filter((g) => (state.kelompokStatus[g] || {}).status === "SELESAI_POS3");
+
+      renderStats([
+        { label: "Siap Diuji Pos 3", value: belumPos3.length, tone: "amber" },
+        { label: "Selesai Pos 3", value: sudahPos3.length, tone: "emerald" },
+        { label: "Proses Pos 1/2", value: groupNames.length - eligible.length, tone: "slate" }
+      ]);
+
+      renderPosFilterBar("BELUM", "Antrean Pos 3", "Sudah Dinilai");
+
+      const visible = eligible.filter((g) => {
+        const st = (state.kelompokStatus[g] || {}).status;
+        const isDone = st === "SELESAI_POS3";
+        if (filterStatus === "BELUM" && isDone) return false;
+        if (filterStatus === "SUDAH" && !isDone) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!g.toLowerCase().includes(q) && !grouped[g].some((m) => (m.nama || "").toLowerCase().includes(q))) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("listContainer");
+      if (visible.length === 0) {
+        const msg = eligible.length === 0
+          ? "Belum ada kelompok yang tuntas dinilai di Pos 2 (Sejarah & Fisik). Tekan tombol Refresh di pojok kanan atas untuk mengecek kedatangan kelompok."
+          : "Tidak ada kelompok pada tab filter ini.";
+        listEl.innerHTML = renderEmptyState("Antrean Pos 3 Kosong", msg);
+        return;
+      }
+
+      listEl.innerHTML = visible.map((grpName) => renderPosGroupCard(grpName, grouped[grpName], "POS3")).join("");
+    }
+
+    function renderPosGroupCard(grpName, members, stage) {
+      const info = state.kelompokStatus[grpName] || {};
+      const isDone = stage === "POS2"
+        ? (info.status === "SELESAI_POS2" || info.status === "SELESAI_POS3")
+        : (info.status === "SELESAI_POS3");
+
+      const absensi = info.absensi || {};
+      const hadirMembers = members.filter((m) => absensi[m.username] !== "TIDAK_HADIR");
+      const tingkatSet = [...new Set(members.map((m) => (m.tingkat || "PUTIH").toUpperCase()))];
+
+      const subInfo = stage === "POS2"
+        ? `Berangkat Pos 1: ${info.waktuBerangkat || "-"}`
+        : `Tuntas Pos 2: ${info.waktuPos2 || "-"}`;
+
+      return `
+        <div class="bg-white rounded-2xl border ${isDone ? "border-emerald-300" : "border-amber-300"} shadow-xs p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${tingkatSet.map((t) => `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${BELT_STYLES[t] || BELT_STYLES.PUTIH}">${t}</span>`).join("")}
+                <span class="text-[11px] font-bold text-emerald-700">${hadirMembers.length}/${members.length} Hadir</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900 mt-1">${escapeHtml(grpName)}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                ${hadirMembers.map((m) => escapeHtml(m.nama)).join(", ") || "Tidak ada peserta hadir"}
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0 ${
+              isDone ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+            }">
+              ${isDone ? "SELESAI" : "SIAP DIUJI"}
+            </span>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-500">${subInfo}</span>
+            <button type="button" onclick="openPosScoreModal('${escapeAttr(grpName)}', '${stage}')"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold transition shrink-0 ${
+                isDone
+                  ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  : "bg-pn-800 hover:bg-pn-900 text-white shadow-xs"
+              }">
+              ${isDone ? "Edit Nilai" : (stage === "POS2" ? "Nilai Pos 2" : "Nilai Pos 3")}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODAL PENILAIAN POS 2 (SEJARAH & FISIK) & POS 3 (SENAMAN & MENTAL)
+    // =========================================================================
+    function openPosScoreModal(grpName, stage) {
+      const members = state.peserta.filter((p) => (p.kelompok || "Tanpa Kelompok") === grpName);
+      const info = state.kelompokStatus[grpName] || {};
+      const absensi = info.absensi || {};
+
+      editingPosScoreGroup = grpName;
+      editingPosScoreStage = stage;
+      editingPosScoreDraft = {};
+
+      const isPos2 = stage === "POS2";
+      const labelM1 = isPos2 ? "Sejarah" : "Senaman";
+      const labelM2 = isPos2 ? "Fisik" : "Mental";
+      const existingMap = isPos2 ? state.nilaiPos2 : state.nilaiPos3;
+
+      document.getElementById("posScoreSubtitle").textContent = isPos2
+        ? "Pos 2 — Sejarah & Fisik"
+        : "Pos 3 — Senaman & Mental";
+      document.getElementById("posScoreTitle").textContent = grpName;
+
+      const hadirCount = members.filter((m) => absensi[m.username] !== "TIDAK_HADIR").length;
+      document.getElementById("posScoreMeta").innerHTML = `
+        <span>Peserta Hadir: <strong class="text-pn-800">${hadirCount}/${members.length}</strong></span>
+        <span>Skala Nilai: <strong>0 – 100</strong></span>
+      `;
+
+      document.getElementById("btnSavePosScore").textContent = isPos2
+        ? "Simpan Nilai & Teruskan ke Pos 3"
+        : "Simpan & Selesaikan Pos 3";
+
+      const wrap = document.getElementById("posScoreListWrap");
+      wrap.innerHTML = members.map((m) => {
+        const isHadir = absensi[m.username] !== "TIDAK_HADIR";
+        const tingkat = (m.tingkat || "PUTIH").toUpperCase();
+
+        if (!isHadir) {
+          return `
+            <div class="bg-slate-200/70 rounded-2xl border border-slate-300 p-3.5 flex items-center justify-between opacity-75">
+              <div>
+                <p class="text-sm font-bold text-slate-600 line-through">${escapeHtml(m.nama)}</p>
+                <p class="text-[11px] text-rose-600 font-bold">Tidak Hadir (Dikonfirmasi Pos 1)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-extrabold">ABSEN</span>
+            </div>
+          `;
+        }
+
+        const prev = existingMap[m.username] || {};
+        const v1 = prev[isPos2 ? "sejarah" : "senaman"] !== undefined ? Number(prev[isPos2 ? "sejarah" : "senaman"]) : 75;
+        const v2 = prev[isPos2 ? "fisik" : "mental"] !== undefined ? Number(prev[isPos2 ? "fisik" : "mental"]) : 75;
+        const catatan = prev.catatan || "";
+
+        editingPosScoreDraft[m.username] = { m1: v1, m2: v2, catatan: catatan };
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3.5">
+            <!-- Identitas Peserta -->
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${BELT_STYLES[tingkat] || BELT_STYLES.PUTIH}">${tingkat}</span>
+                  <span class="text-[10px] font-mono text-slate-400">${escapeHtml(m.username)}</span>
+                </div>
+                <p class="text-sm font-extrabold text-slate-900 truncate mt-0.5">${escapeHtml(m.nama)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">Rata-rata</p>
+                <p id="avg_${escapeAttr(m.username)}" class="text-lg font-extrabold text-pn-800">${Math.round((v1 + v2) / 2)}</p>
+              </div>
+            </div>
+
+            <!-- Input Metrik 1 (Sejarah / Senaman) -->
+            ${renderMetricInputBlock(m.username, "m1", labelM1, v1)}
+
+            <!-- Input Metrik 2 (Fisik / Mental) -->
+            ${renderMetricInputBlock(m.username, "m2", labelM2, v2)}
+
+            <!-- Catatan Singkat -->
+            <div>
+              <input type="text" value="${escapeHtml(catatan)}"
+                oninput="updateDraftNote('${escapeAttr(m.username)}', this.value)"
+                placeholder="Catatan singkat (opsional)..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:bg-white focus:border-pn-700" />
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("posScoreModal").classList.remove("hidden");
+    }
+
+    function renderMetricInputBlock(username, field, label, initialVal) {
+      const uid = `${field}_${username}`;
+      const presets = [60, 70, 75, 80, 85, 90, 95];
+      return `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-slate-700">Nilai ${label}</label>
+            <input type="number" min="0" max="100" id="num_${escapeAttr(uid)}" value="${initialVal}"
+              oninput="setMetricValue('${escapeAttr(username)}', '${field}', this.value)"
+              class="w-16 text-center py-1 rounded-lg border-2 border-pn-700/30 bg-pn-50 text-pn-950 font-extrabold text-sm focus:outline-none focus:border-pn-700" />
+          </div>
+          <input type="range" min="0" max="100" step="1" id="rng_${escapeAttr(uid)}" value="${initialVal}"
+            oninput="setMetricValue('${escapeAttr(username)}', '${field}', this.value)"
+            class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer" />
+          <div class="grid grid-cols-7 gap-1">
+            ${presets.map((val) => `
+              <button type="button" onclick="setMetricValue('${escapeAttr(username)}', '${field}', ${val})"
+                class="py-1 rounded-lg bg-slate-100 hover:bg-pn-100 active:bg-pn-700 active:text-white text-slate-700 text-[11px] font-bold transition">
+                ${val}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function setMetricValue(username, field, rawVal) {
+      let val = parseInt(rawVal, 10);
+      if (isNaN(val)) val = 0;
+      val = Math.max(0, Math.min(100, val));
+
+      if (!editingPosScoreDraft[username]) {
+        editingPosScoreDraft[username] = { m1: 75, m2: 75, catatan: "" };
+      }
+      editingPosScoreDraft[username][field] = val;
+
+      const numEl = document.getElementById(`num_${field}_${username}`);
+      const rngEl = document.getElementById(`rng_${field}_${username}`);
+      if (numEl && numEl.value !== String(val)) numEl.value = val;
+      if (rngEl) rngEl.value = val;
+
+      const d = editingPosScoreDraft[username];
+      const avgEl = document.getElementById(`avg_${username}`);
+      if (avgEl) avgEl.textContent = Math.round((d.m1 + d.m2) / 2);
+    }
+
+    function updateDraftNote(username, text) {
+      if (editingPosScoreDraft[username]) {
+        editingPosScoreDraft[username].catatan = text;
+      }
+    }
+
+    async function savePosGroupScores() {
+      const grpName = editingPosScoreGroup;
+      const stage = editingPosScoreStage;
+      const isPos2 = stage === "POS2";
+      const pengujiNama = session.user.nama || session.user.username;
+      const nowTime = getTimeNow();
+
+      const members = state.peserta.filter((p) => (p.kelompok || "Tanpa Kelompok") === grpName);
+      const info = state.kelompokStatus[grpName] || {};
+      const absensi = info.absensi || {};
+
+      const nilaiList = [];
+      members.forEach((m) => {
+        if (absensi[m.username] === "TIDAK_HADIR") return;
+        const d = editingPosScoreDraft[m.username] || { m1: 75, m2: 75, catatan: "" };
+        if (isPos2) {
+          nilaiList.push({
+            username: m.username,
+            nama: m.nama,
+            tingkat: (m.tingkat || "PUTIH").toUpperCase(),
+            kelompok: grpName,
+            sejarah: d.m1,
+            fisik: d.m2,
+            rataRata: Math.round((d.m1 + d.m2) / 2),
+            catatan: d.catatan || "",
+            penguji: pengujiNama,
+            updatedAt: nowTime
+          });
+        } else {
+          nilaiList.push({
+            username: m.username,
+            nama: m.nama,
+            tingkat: (m.tingkat || "PUTIH").toUpperCase(),
+            kelompok: grpName,
+            senaman: d.m1,
+            mental: d.m2,
+            rataRata: Math.round((d.m1 + d.m2) / 2),
+            catatan: d.catatan || "",
+            penguji: pengujiNama,
+            updatedAt: nowTime
+          });
+        }
+      });
+
+      // Tentukan status kelompok berikutnya
+      const nextStatus = isPos2
+        ? (info.status === "SELESAI_POS3" ? "SELESAI_POS3" : "SELESAI_POS2")
+        : "SELESAI_POS3";
+
+      const btn = document.getElementById("btnSavePosScore");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan Nilai...";
+
+      try {
+        if (apiUrl) {
+          const res = await postApi({
+            action: isPos2 ? "savePos2" : "savePos3",
+            kelompok: grpName,
+            nextStatus: nextStatus,
+            penguji: pengujiNama,
+            waktu: nowTime,
+            nilaiList: nilaiList
+          });
+          if (!res.success) throw new Error(res.message || "Gagal menyimpan nilai kelompok.");
+        } else {
+          await new Promise((r) => setTimeout(r, 250));
+          const db = ensureDemoDbSeeded();
+          db.kelompokStatus = db.kelompokStatus || {};
+          db.kelompokStatus[grpName] = {
+            ...(db.kelompokStatus[grpName] || {}),
+            status: nextStatus,
+            ...(isPos2
+              ? { waktuPos2: nowTime, pengujiPos2: pengujiNama }
+              : { waktuPos3: nowTime, pengujiPos3: pengujiNama })
+          };
+
+          const targetKey = isPos2 ? "nilaiPos2" : "nilaiPos3";
+          db[targetKey] = db[targetKey] || {};
+          nilaiList.forEach((item) => {
+            db[targetKey][item.username] = item;
+          });
+          saveDemoDb(db);
+        }
+
+        // Update state lokal
+        state.kelompokStatus[grpName] = {
+          ...info,
+          status: nextStatus,
+          ...(isPos2
+            ? { waktuPos2: nowTime, pengujiPos2: pengujiNama }
+            : { waktuPos3: nowTime, pengujiPos3: pengujiNama })
+        };
+        const localMap = isPos2 ? state.nilaiPos2 : state.nilaiPos3;
+        nilaiList.forEach((item) => {
+          localMap[item.username] = item;
+        });
+
+        closeModal("posScoreModal");
+        renderApp();
+        showToast(
+          "success",
+          isPos2
+            ? `Nilai Pos 2 ${grpName} tersimpan & diteruskan ke Pos 3!`
+            : `Nilai Pos 3 ${grpName} selesai dan tersimpan!`
+        );
+      } catch (err) {
+        showToast("error", err.message || "Gagal menyimpan nilai.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // KOMPONEN UI PEMBANTU
+    // =========================================================================
+    function renderStats(items) {
+      const toneMap = {
+        slate: "bg-white border-slate-200 text-slate-900",
+        amber: "bg-amber-50 border-amber-200 text-amber-900",
+        emerald: "bg-emerald-50 border-emerald-200 text-emerald-900"
+      };
+      document.getElementById("statsBar").innerHTML = items.map((it) => `
+        <div class="p-3 rounded-2xl border ${toneMap[it.tone] || toneMap.slate} text-center shadow-xs">
+          <p class="text-[10px] font-bold uppercase opacity-70 truncate">${it.label}</p>
+          <p class="text-xl font-extrabold mt-0.5">${it.value}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderPosFilterBar(defaultVal, labelBelum, labelSudah) {
+      document.getElementById("filterBar").innerHTML = `
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-2.5 shadow-xs">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setFilterStatus('BELUM')"
+              class="py-2 rounded-xl text-xs font-bold border transition ${
+                filterStatus === "BELUM" ? "bg-pn-800 text-white border-pn-800" : "bg-slate-50 text-slate-600 border-slate-200"
+              }">${labelBelum}</button>
+            <button type="button" onclick="setFilterStatus('SUDAH')"
+              class="py-2 rounded-xl text-xs font-bold border transition ${
+                filterStatus === "SUDAH" ? "bg-pn-800 text-white border-pn-800" : "bg-slate-50 text-slate-600 border-slate-200"
+              }">${labelSudah}</button>
+            <button type="button" onclick="setFilterStatus('SEMUA')"
+              class="py-2 rounded-xl text-xs font-bold border transition ${
+                filterStatus === "SEMUA" ? "bg-pn-800 text-white border-pn-800" : "bg-slate-50 text-slate-600 border-slate-200"
+              }">Semua</button>
+          </div>
+          <div class="relative">
+            <input type="text" value="${escapeHtml(searchQuery)}" oninput="onSearchInput(this.value)"
+              placeholder="Cari nama kelompok atau anggota..."
+              class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:bg-white focus:border-pn-700" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmptyState(title, desc) {
+      return `
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <p class="text-sm font-extrabold text-slate-700">${title}</p>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">${desc}</p>
+        </div>
+      `;
+    }
+
+    // Filter Handlers
+    function setHafalanMode(mode) {
+      hafalanGroupMode = mode;
+      renderApp();
+    }
+    function setFilterStatus(st) {
+      filterStatus = st;
+      renderApp();
+    }
+    function setFilterTingkat(t) {
+      filterTingkat = t;
+      renderApp();
+    }
+    function onSearchInput(val) {
+      searchQuery = val.trim();
+      // Render ulang list tanpa menghilangkan fokus input
+      const activeEl = document.activeElement;
+      const pos = activeEl && activeEl.selectionStart ? activeEl.selectionStart : searchQuery.length;
+      renderApp();
+      const newInput = document.querySelector("#filterBar input[type='text']");
+      if (newInput) {
+        newInput.focus();
+        try { newInput.setSelectionRange(pos, pos); } catch (_) {}
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // =========================================================================
+    // UTILITAS & HELPER DATA
+    // =========================================================================
+    function groupParticipants(list) {
+      const map = {};
+      list.forEach((p) => {
+        const key = (p.kelompok && p.kelompok.trim()) ? p.kelompok.trim() : "Tanpa Kelompok";
+        if (!map[key]) map[key] = [];
+        map[key].push(p);
+      });
+      return map;
+    }
+
+    function isGroupDeparted(grpName) {
+      const st = (state.kelompokStatus[grpName] || {}).status;
+      return st === "BERANGKAT_POS1" || st === "SELESAI_POS2" || st === "SELESAI_POS3";
+    }
+
+    function getStageLabel(status) {
+      if (status === "BERANGKAT_POS1") return "DI POS 2";
+      if (status === "SELESAI_POS2") return "DI POS 3";
+      if (status === "SELESAI_POS3") return "TUNTAS";
+      return "MENUNGGU";
+    }
+
+    async function postApi(bodyObj) {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(bodyObj)
+      });
+      if (!res.ok) throw new Error("Koneksi ke server bermasalah.");
+      return await res.json();
+    }
+
+    function ensureDemoDbSeeded() {
+      let db = {};
+      try { db = JSON.parse(localStorage.getItem(DEMO_DB_KEY) || "{}"); } catch (_) { db = {}; }
+      let changed = false;
+      if (!Array.isArray(db.peserta) || db.peserta.length === 0) {
+        db.peserta = DEFAULT_DEMO_PESERTA;
+        changed = true;
+      }
+      if (!db.masterHafalan) {
+        db.masterHafalan = DEFAULT_MASTER_HAFALAN;
+        changed = true;
+      }
+      if (!db.kelompokStatus) {
+        db.kelompokStatus = {};
+        changed = true;
+      }
+      if (changed) saveDemoDb(db);
+      return db;
+    }
+
+    function saveDemoDb(db) {
+      try { localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db)); } catch (_) {}
+    }
+
+    function getTimeNow() {
+      return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    let toastTimer = null;
+    function showToast(type, message) {
+      const box = document.getElementById("toastBox");
+      box.className = "fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-sm px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5";
+      if (type === "error") {
+        box.classList.add("bg-rose-600", "text-white");
+      } else {
+        box.classList.add("bg-pn-900", "text-white", "border", "border-emerald-400/40");
+      }
+      box.textContent = message;
+      box.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+  </script>
+</body>
 </html>
